@@ -1,7 +1,7 @@
 {
   "nama": "Faisal Rijal Majid",
   "nim": "212513918",
-  "updatedAt": "2026-12-30T23:13:15.290Z",
+  "updatedAt": "2026-12-30T23:13:28.086Z",
   "summary": {
     "materiDone": 1,
     "materiTotal": 7,
@@ -29,10 +29,10 @@
     },
     "caseData": {
       "m1": {
-        "code": "```{r}\n#| eval: false\nkopi <- read.csv(\"data/kopi_senja.csv\")\n```\nRata-rata: `r mean(kopi$gelas)`",
+        "code": "```{r}\n#| eval: false\nkopi <- read_csv(\"data/kopi_senja.csv\")\n```\nRata-rata: `r mean(kopi$gelas)`",
         "interp": "",
         "num": "",
-        "best": 17
+        "best": 33
       }
     },
     "checkAns": {},
