@@ -1,11 +1,11 @@
 {
   "nama": "Faisal Rijal Majid",
   "nim": "212513918",
-  "updatedAt": "2026-12-30T23:06:52.304Z",
+  "updatedAt": "2026-12-30T23:06:58.295Z",
   "summary": {
     "materiDone": 1,
     "materiTotal": 7,
-    "labDone": 0,
+    "labDone": 1,
     "labTotal": 21,
     "caseDone": 0,
     "caseTotal": 7,
@@ -18,9 +18,11 @@
       "m1": true
     },
     "labCode": {
-      "m1_1": "---\ntitle: \"Kopi Senja\"\nformat: html\n---\n\n```{r}\n#| echo: false\n#| message \n\ngelas <- c(45, 52, 60, 48)\nmean(gelas)\n```"
+      "m1_1": "---\ntitle: \"Kopi Senja\"\nformat: html\n---\n\n```{r}\n#| echo: false\n#| message : false\n\ngelas <- c(45, 52, 60, 48)\nmean(gelas)\n```"
     },
-    "labDone": {},
+    "labDone": {
+      "m1_1": true
+    },
     "caseData": {},
     "checkAns": {},
     "checkBest": {},
