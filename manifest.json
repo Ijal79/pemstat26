@@ -1,0 +1,26 @@
+{
+  "updatedAt": "2026-12-31T00:00:00.000Z",
+  "pdfs": [
+    {
+      "p": 1,
+      "file": "materi/P01-teori-pengenalan.pdf"
+    },
+    {
+      "p": 2,
+      "file": "materi/P02-teori-dasar-r-python.pdf"
+    },
+    {
+      "p": 3,
+      "file": "materi/P03-teori-pemrograman-r.pdf"
+    },
+    {
+      "p": 4,
+      "file": "materi/P04-teori-penyiapan-data.pdf"
+    },
+    {
+      "p": 5,
+      "file": "materi/P05-teori-statistik-deskriptif.pdf"
+    }
+  ],
+  "moduleFiles": []
+}
