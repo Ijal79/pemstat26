@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pemrograman Statistika (K242310) — Crash Course Interaktif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F2942',
+            stis: '#1D63B8',
+            tealok: '#0D9488',
+            warnamber: '#D97706',
+            errcoral: '#DC2626',
+            canvas: '#F8FAFC',
+            darkbg: '#0B1120',
+            darkcard: '#131C31',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --r-bg: #EEF6FC; --r-border: #1D63B8;
+      --py-bg: #FFF8E7; --py-border: #D97706;
+    }
+    html.dark {
+      --r-bg: #12263A; --r-border: #3B82F6;
+      --py-bg: #2B2412; --py-border: #F59E0B;
+    }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #F8FAFC; color: #0F172A; }
+    html.dark body { background: #0B1120; color: #E2E8F0; }
+    .code-r { background: var(--r-bg); border-left: 3px solid var(--r-border); }
+    .code-py { background: var(--py-bg); border-left: 3px solid var(--py-border); }
+    pre, code { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .fade-in { animation: fadeIn .2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100,116,139,.3); border-radius: 999px; }
+    .rg-pulse { animation: rgPulse .6s ease-out; }
+    @keyframes rgPulse {
+      0% { filter: drop-shadow(0 0 0 rgba(13,148,136,0)); }
+      50% { filter: drop-shadow(0 0 10px rgba(13,148,136,.9)); }
+      100% { filter: drop-shadow(0 0 0 rgba(13,148,136,0)); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased transition-colors duration-200">
+
+  <!-- TOAST -->
+  <div id="toast-wrap" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <!-- TOPBAR (60px, Clean & Calm) -->
+  <header class="sticky top-0 z-40 h-[60px] bg-white/90 dark:bg-darkcard/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+      <a href="#/home" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-bold text-navy dark:text-white tracking-tight">Pemrograman Statistika</div>
+          <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">K242310</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
+        <a href="#/home" data-nav="/home" class="px-3 py-1.5 rounded-lg text-sm font-medium transition">Beranda</a>
+        <a href="#/uts" data-nav="/uts" class="px-3 py-1.5 rounded-lg text-sm font-medium transition">UTS</a>
+        <a href="#/uas" data-nav="/uas" class="px-3 py-1.5 rounded-lg text-sm font-medium transition">UAS</a>
+        <a href="#/materi" data-nav="/materi" class="px-3 py-1.5 rounded-lg text-sm font-medium transition">Materi</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" title="Tema gelap/terang" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2"/></svg>
+        </button>
+        <button onclick="openAccountModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy hover:bg-stis text-white text-xs font-semibold transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="nav-profile-label">Akun Lokal</span>
+        </button>
+        <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="md:hidden w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-nav" class="hidden md:hidden bg-white dark:bg-darkcard border-b border-slate-200 dark:border-slate-800 px-4 py-2 space-y-1">
+      <a href="#/home" onclick="this.parentElement.classList.add('hidden')" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Beranda</a>
+      <a href="#/uts" onclick="this.parentElement.classList.add('hidden')" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">UTS (Modul 1–7)</a>
+      <a href="#/uas" onclick="this.parentElement.classList.add('hidden')" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">UAS (Coming Soon)</a>
+      <a href="#/materi" onclick="this.parentElement.classList.add('hidden')" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Materi PDF</a>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main id="app" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8"></main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <span>Pemrograman Statistika (K242310) · Politeknik Statistika STIS · Edisi 2026</span>
+      <span>Progres belajar tersimpan otomatis di browser lokal.</span>
+    </div>
+  </footer>
+
+  <!-- MODAL AKUN LOKAL -->
+  <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-darkcard w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base text-navy dark:text-white">Akun Lokal & Progres</h3>
+          <p class="text-xs text-slate-500">Data tersimpan privat di browser Anda</p>
+        </div>
+        <button onclick="closeModal('account-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-lg">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto custom-scroll">
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] text-slate-500">Modul Selesai</div>
+            <div id="acc-done" class="text-xl font-bold text-navy dark:text-white mt-0.5">0/7</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] text-slate-500">Skor Terbaik UTS</div>
+            <div id="acc-best" class="text-xl font-bold text-tealok mt-0.5">—</div>
+          </div>
+        </div>
+
+        <form onsubmit="saveProfile(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Nama (opsional)</label>
+            <input id="prof-nama" type="text" placeholder="Contoh: Rina" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-stis" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">NIM (opsional)</label>
+            <input id="prof-nim" type="text" placeholder="Contoh: 222410123" class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-stis" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg bg-navy hover:bg-stis text-white text-sm font-semibold transition">Simpan Profil</button>
+        </form>
+
+        <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-between gap-2 opacity-70">
+          <div class="text-xs font-medium">Masuk dengan Google Kampus (@stis.ac.id)</div>
+          <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px] font-semibold">Segera Hadir</span>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex gap-2">
+          <button onclick="exportJson()" class="flex-1 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Export Progres (.json)</button>
+          <label class="flex-1 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800">
+            Import (.json)
+            <input type="file" accept=".json" onchange="importJson(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="pt-1">
+          <button id="reset-btn-1" onclick="document.getElementById('reset-confirm').classList.remove('hidden'); this.classList.add('hidden');" class="w-full py-2 rounded-lg text-xs font-semibold text-errcoral border border-red-200 dark:border-red-900 hover:bg-red-50 dark:hover:bg-red-950/30">Reset Data Lokal</button>
+          <div id="reset-confirm" class="hidden p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 space-y-2">
+            <p class="text-xs font-semibold text-errcoral">Hapus semua progres, jawaban latihan, dan profil lokal?</p>
+            <div class="flex gap-2">
+              <button onclick="doReset()" class="flex-1 py-1.5 rounded-lg bg-errcoral text-white text-xs font-semibold">Ya, Hapus</button>
+              <button onclick="document.getElementById('reset-confirm').classList.add('hidden'); document.getElementById('reset-btn-1').classList.remove('hidden');" class="flex-1 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-semibold">Batal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PDF PREVIEWER -->
+  <div id="pdf-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-darkcard w-full max-w-4xl h-[86vh] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+        <div class="truncate">
+          <div id="pdf-modal-title" class="font-bold text-sm text-navy dark:text-white truncate">Preview Slide</div>
+          <div id="pdf-modal-file" class="text-[11px] font-mono text-slate-500 truncate"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800">
+            Pilih PDF Lokal
+            <input type="file" accept="application/pdf" onchange="previewLocalPdf(event)" class="hidden" />
+          </label>
+          <a id="pdf-modal-dl" href="#" download class="px-2.5 py-1.5 rounded-lg bg-stis text-white text-xs font-semibold">Unduh</a>
+          <button onclick="closeModal('pdf-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-lg">&times;</button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100 dark:bg-slate-900 relative">
+        <iframe id="pdf-iframe" class="w-full h-full border-0" src=""></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /* =========================================================================
+     1. STORAGE ADAPTER (Local Cache)
+     ========================================================================= */
+  const STORE_KEY = 'k242310_clean_v2026';
+  const EMPTY_STATE = {
+    theme: 'light',
+    profile: { nama: '', nim: '' },
+    done: {},         // { m1: true }
+    quiz: {},         // { m1: { answers: {0: 1}, checked: {0: true} } }
+    simBest: null,
+    lastMod: 'm1'
+  };
+  let state = (() => {
+    try { return Object.assign(structuredClone(EMPTY_STATE), JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); }
+    catch { return structuredClone(EMPTY_STATE); }
+  })();
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+    syncNavUI();
+  }
+  function toast(msg, kind = 'ok') {
+    const w = document.getElementById('toast-wrap');
+    const d = document.createElement('div');
+    const c = kind === 'err' ? 'bg-errcoral' : kind === 'info' ? 'bg-stis' : 'bg-tealok';
+    d.className = `${c} text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg fade-in pointer-events-auto`;
+    d.textContent = msg;
+    w.appendChild(d);
+    setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 250); }, 2500);
+  }
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function norm(s) { return String(s).toLowerCase().replace(/\s+/g, '').replace(/['"]/g, ''); }
+
+  /* =========================================================================
+     2. DATA MODUL 1–7, SIMULASI UTS (15 SOAL LOGIKA), & MATERI PDF
+     ========================================================================= */
+  const MATERI_PDF = [
+    { id:'p01', mod:'m1', group:'uts', num:'P01', title:'Pengenalan R, Python, dan Laporan Reproducible', file:'P01-teori-pengenalan.pdf', size:'2,93 MB', bytes:'3.073.025', avail:true },
+    { id:'p02', mod:'m2', group:'uts', num:'P02', title:'Dasar R dan Python serta Impor Data', file:'P02-teori-dasar-r-python.pdf', size:'2,08 MB', bytes:'2.175.951', avail:true },
+    { id:'p03', mod:'m3', group:'uts', num:'P03', title:'Pemrograman R: Kendali Alur, Fungsi, dan Simulasi', file:'P03-teori-pemrograman-r.pdf', size:'2,08 MB', bytes:'2.184.877', avail:true },
+    { id:'p04', mod:'m4', group:'uts', num:'P04', title:'Penyiapan Data dengan dplyr dan tidyr', file:'P04-teori-penyiapan-data.pdf', size:'2,10 MB', bytes:'2.199.026', avail:true },
+    { id:'p05', mod:'m5', group:'uts', num:'P05', title:'Statistik Deskriptif, Sebaran Peluang, dan Dalil Limit Pusat', file:'P05-teori-statistik-deskriptif.pdf', size:'2,16 MB', bytes:'2.262.962', avail:true },
+    { id:'p06', mod:'m6', group:'uts', num:'P06', title:'Visualisasi Data dengan ggplot2 dan Git', file:null, size:null, avail:false },
+    { id:'p07', mod:'m7', group:'uts', num:'P07', title:'Aplikasi Statistik Interaktif dengan RShiny', file:null, size:null, avail:false },
+    { id:'p08', mod:null, group:'uas', num:'P08', title:'Pemrograman Python', avail:false, uas:true },
+    { id:'p09', mod:null, group:'uas', num:'P09', title:'Manipulasi Data dengan pandas', avail:false, uas:true },
+    { id:'p10', mod:null, group:'uas', num:'P10', title:'Visualisasi Data dengan matplotlib dan seaborn', avail:false, uas:true },
+    { id:'p11', mod:null, group:'uas', num:'P11', title:'Pendugaan Parameter dan Uji Rata-rata', avail:false, uas:true },
+    { id:'p12', mod:null, group:'uas', num:'P12', title:'Uji Proporsi, Kesesuaian, Kebebasan, dan Ragam', avail:false, uas:true },
+    { id:'p13', mod:null, group:'uas', num:'P13', title:'Analisis Ragam (ANOVA) dan Uji Lanjut', avail:false, uas:true },
+    { id:'p14', mod:null, group:'uas', num:'P14', title:'Korelasi, Regresi Linear, dan Penuntasan Proyek', avail:false, uas:true },
+  ];
+
+  const MODS = [
+    {
+      id:'m1', num:1, pdf:'p01', time:'~15 menit',
+      title:'Pengenalan R, Python, dan Laporan Reproducible',
+      summary:'Menyatukan kode hitungan dan narasi laporan di satu file Quarto (.qmd) agar angka tidak pernah basi saat data direvisi.',
+      flow:['Buka masalah copy-paste Excel → Word','Kenali 4 panel RStudio & relative path','Jembatani R ↔ Python via reticulate','Waspadai silent bug as.numeric()'],
+      intisari:[
+        'Laporan reproducible menyatukan data, kode, dan narasi inline. Jika data berubah, cukup Render ulang—semua angka dan grafik ikut diperbarui.',
+        'Saat Quarto di-Render, ia berjalan di sesi R baru yang bersih. Semua library() dan read.csv() wajib tertulis di dalam file .qmd.',
+        'Selalu pakai relative path ("data/survei.csv"), bukan absolute path ("C:/Users/Rina/...") agar skrip tetap jalan di laptop siapa pun.',
+        'Pesan Error menghentikan eksekusi, Warning memberi peringatan tapi tetap jalan, dan Silent Bug tidak memberi pesan apa pun (mis. "2.100" → 2.1).'
+      ],
+      quiz:[
+        { type:'mc', q:'Kode analisis berjalan lancar di Console RStudio, tetapi saat file Quarto (.qmd) di-Render muncul error: "object \'survei\' not found". Apa penyebab paling masuk akal?', hint:'Quarto tidak mengintip isi tab Environment milik Console saat ini.', opts:['File .qmd harus disimpan di Desktop','Quarto di-render pada sesi R baru yang bersih sehingga baris impor data belum tertulis di dalam .qmd','Versi R tidak mendukung nama variabel survei','Harus diubah menjadi format .docx dulu'], ans:1, exp:'Saat Render, Quarto membuat sesi R kosong dari nol. Variabel yang hanya dibuat di Console (tidak ada di chunk .qmd) tidak akan ditemukan.' },
+        { type:'mc', q:'Struktur folder proyek: `proyek_stis/` berisi `laporan.qmd` dan subfolder `data/survei.csv`. Path mana yang tetap jalan saat folder proyek dipindahkan ke laptop dosen?', hint:'Relative path dihitung dari lokasi file .qmd, bukan dari drive C:/ atau Users/.', opts:['C:/Users/Rina/Documents/proyek_stis/data/survei.csv','~/Desktop/survei.csv','data/survei.csv','C:/data/survei.csv'], ans:2, exp:'"data/survei.csv" adalah relative path yang hanya bergantung pada struktur internal folder proyek, sehingga aman dipindah ke Windows maupun macOS.' },
+        { type:'mc', q:'Apa output dari perintah R: `as.numeric(c("1000", "2.500", "3000,5"))`?', hint:'Di R standar, titik (.) adalah tanda desimal, sedangkan koma (,) dianggap huruf.', opts:['1000, 2500, 3000.5','1000, 2.5, NA','NA, 2.5, 3000.5','Error berhenti eksekusi'], ans:1, exp:'"1000" → 1000. "2.500" diam-diam dibaca desimal menjadi 2.5 (silent bug!). "3000,5" gagal dikonversi sehingga menjadi NA disertai Warning.' },
+        { type:'text', q:'Di dalam chunk R (memakai paket reticulate), kamu ingin mengambil variabel `ringkas_py` yang sebelumnya dibuat di chunk Python. Ketik sintaks pendeknya:', hint:'Gunakan awalan `py` diikuti operator `$` lalu nama variabel Python-nya.', placeholder:'contoh: py$...', ans:['py$ringkas_py'], exp:'Di R, objek Python diakses melalui `py$nama_objek`. Sebaliknya di Python, objek R diakses melalui `r.nama_objek`.' },
+        { type:'mc', q:'Data pengeluaran awal: `[10, 12, 14, 15, 99]` (mean = 30, median = 14). Ternyata angka 99 salah ketik, seharusnya 19. Apa yang terjadi setelah diperbaiki menjadi `[10, 12, 14, 15, 19]`?', hint:'Median hanya peduli urutan posisi tengah, sedangkan mean menjumlahkan semua nilai.', opts:['Mean tetap 30, median turun drastis','Mean turun tajam dari 30 ke 14, sedangkan median tetap di 14','Keduanya naik','Mean dan median sama-sama menjadi NA'], ans:1, exp:'Setelah diperbaiki: (10+12+14+15+19)/5 = 14. Nilai tengahnya masih posisi ke-3 yaitu 14. Ini menunjukkan mean sangat peka terhadap nilai ekstrem, sedangkan median tahan (robust).' }
+      ]
+    },
+    {
+      id:'m2', num:2, pdf:'p02', time:'~18 menit',
+      title:'Dasar R & Python serta Impor Data',
+      summary:'Memahami bagaimana R dan Python menyimpan tipe data, menghitung indeks, menangani nilai hilang (NA/NaN), dan mengimpor CSV Indonesia tanpa rusak.',
+      flow:['Lihat tangga coercion saat tipe dicampur','Bandingkan indeks R (1) vs Python (0)','Uji perilaku NA (R) vs NaN (pandas)','Parsing CSV Indonesia (; dan ,)'],
+      intisari:[
+        'Vektor atomik di R hanya boleh 1 tipe. Jika dicampur, R menaikkan semuanya ke tipe paling umum: logical → integer → double → character.',
+        'R mulai menghitung indeks dari 1 dan indeks negatif [-1] berarti MEMBUANG elemen pertama. Python mulai dari 0 dan [-1] berarti mengambil elemen TERAKHIR.',
+        'Jangan pernah menulis `x == NA` di R karena hasilnya selalu NA. Gunakan `is.na(x)` untuk mendeteksi nilai hilang.',
+        'Excel Indonesia sering menyimpan CSV dengan pemisah titik-koma (;) dan desimal koma (,). Gunakan `read_csv2()` di R atau `pd.read_csv(sep=";", decimal=",")` di Python.'
+      ],
+      quiz:[
+        { type:'mc', q:'Manakah hasil dan tipe data yang tepat untuk vektor R `c(TRUE, FALSE, 4)` dan `c(1, "2", TRUE)`?', hint:'Ikuti tangga coercion: logical → integer → double → character.', opts:['Keduanya bertipe numeric','Pertama double (1, 0, 4); kedua character ("1", "2", "TRUE")','Pertama logical; kedua error','Pertama character; kedua numeric'], ans:1, exp:'TRUE=1 dan FALSE=0. Pada vektor pertama tidak ada teks, sehingga naik ke double. Pada vektor kedua ada satu teks "2", sehingga seluruh elemen dipaksa menjadi character.' },
+        { type:'mc', q:'Diberikan `x = [10, 20, 30, 40]`. Apa perbedaan hasil `x[-1]` di R dengan `x[-1]` di Python?', hint:'Ingat: indeks negatif punya arti bertolak belakang di kedua bahasa.', opts:['Keduanya menghasilkan 40','Di R: [20, 30, 40] (membuang elemen ke-1). Di Python: 40 (elemen terakhir).','Di R: 40. Di Python: [20, 30, 40].','Di R error, di Python menghasilkan 10.'], ans:1, exp:'Di R, indeks negatif berfungsi sebagai exclude (membuang posisi ke-1). Di Python, indeks negatif menghitung dari belakang (-1 adalah elemen terakhir).' },
+        { type:'mc', q:'Diberikan `v <- c(5, NA, 10, NA)`. Apa hasil `sum(v == NA)` di R dan bagaimana perbaikannya?', hint:'NA berarti "tidak diketahui", sehingga membandingkan `NA == NA` juga tidak diketahui.', opts:['Hasil 2; tidak perlu diperbaiki','Hasil NA; perbaiki menjadi sum(is.na(v))','Hasil 0; perbaiki menjadi sum(v != NA)','Error; perbaiki menjadi length(v)'], ans:1, exp:'Ekspresi `v == NA` menghasilkan `NA NA NA NA`. Menjumlahkannya tetap `NA`. Gunakan `sum(is.na(v))` untuk mendapatkan hasil 2.' },
+        { type:'mc', q:'Mengapa kolom kode wilayah BPS seperti `"010"`, `"020"` sebaiknya diimpor sebagai teks (`character`), bukan angka?', hint:'Bayangkan apa yang terjadi pada angka nol di depan jika dibaca sebagai bilangan.', opts:['Karena teks lebih cepat dijumlahkan','Agar nol di depan (leading zero) tidak hilang dan kode tidak dianggap besaran aritmatika','Karena R tidak punya tipe integer','Supaya otomatis diurutkan menurun'], ans:1, exp:'Jika dibaca sebagai angka, `"010"` berubah menjadi `10`, merusak format standar kode wilayah BPS dan memicu gagal padan (join) antar tabel.' },
+        { type:'mc', q:'Pada CSV lokal tertulis `RT02;Desa;-` di mana tanda `-` berarti responden tidak menjawab pengeluaran. Apa akibatnya jika kita lupa menambahkan `na = "-"` saat impor?', hint:'R membaca seluruh kolom lalu mencari tipe paling aman untuk menampung angka dan huruf "-".', opts:['Tanda "-" otomatis berubah menjadi 0','Seluruh kolom pengeluaran berubah menjadi teks (character) dan gagal dihitung rata-ratanya','Baris RT02 otomatis dihapus','Tidak ada pengaruh sama sekali'], ans:1, exp:'Satu saja simbol `-` yang tidak dikenali sebagai NA membuat seluruh kolom dipaksa menjadi tipe `character`, sehingga `mean()` akan error atau menghasilkan NA.' }
+      ]
+    },
+    {
+      id:'m3', num:3, pdf:'p03', time:'~18 menit',
+      title:'Pemrograman R: Kendali Alur, Fungsi, dan Simulasi',
+      summary:'Mengambil keputusan otomatis dengan if/ifelse, mengulang tugas dengan loop aman, membuat fungsi tahan error, dan mengunci simulasi dengan set.seed().',
+      flow:['Bandingkan if() vs ifelse() pada vektor','Lacak loop while agar tak bablas ke NA','Lindungi fungsi dengan validasi & tryCatch','Pahami set.seed() dan FPC'],
+      intisari:[
+        'Di R, `if()` hanya memeriksa SATU nilai (skalar). Untuk memeriksa seluruh kolom sekaligus, gunakan `ifelse()`.',
+        'Saat memakai `while`, selalu sertakan batas pengaman jumlah baris (`i <= length(x)`) agar loop tidak melewati ujung data dan memicu error NA.',
+        'Fungsi yang baik memvalidasi input (`if (!is.numeric(x)) stop(...)`) dan membungkus operasi berisiko dengan `tryCatch()`.',
+        '`set.seed()` bukan untuk mencari angka yang paling bagus, melainkan agar proses acak dapat diulang dengan hasil persis sama (reproducible).'
+      ],
+      quiz:[
+        { type:'mc', q:'Mengapa baris `if (df$umur >= 60) "Lansia" else "Bukan"` memicu error di R modern saat `df` memiliki 50 baris?', hint:'Berapa panjang hasil perbandingan `df$umur >= 60`?', opts:['Karena tidak ada umur di atas 60','Karena if() hanya menerima 1 kondisi TRUE/FALSE, bukan vektor sepanjang 50','Karena kata "Lansia" harus huruf kecil','Karena kurang tanda koma'], ans:1, exp:'`if()` hanya bekerja untuk skalar. Solusinya gunakan `ifelse(df$umur >= 60, "Lansia", "Bukan")` yang memproses seluruh elemen vektor.' },
+        { type:'mc', q:'Kamu menulis `while (ditemukan < 3) { ...; i <- i + 1 }` tanpa batas `i <= length(umur)` pada data 10 baris yang ternyata hanya punya 2 lansia. Apa yang terjadi?', hint:'Setelah `i` mencapai 11, apa nilai `umur[11]` di R?', opts:['Loop berhenti otomatis di baris 10','`umur[11]` bernilai `NA`, lalu `if (NA >= 60)` memicu error missing value','Loop mengulang dari baris 1','ditemukan otomatis berubah jadi 3'], ans:1, exp:'Mengakses indeks di luar panjang vektor di R menghasilkan `NA`. Pengujian kondisi terhadap `NA` menghentikan loop dengan error.' },
+        { type:'mc', q:'Mengapa di dalam sebuah fungsi R, `vapply()` dianggap lebih aman daripada `sapply()`?', hint:'Pikirkan apa yang terjadi jika suatu saat input fungsi berupa data kosong (0 baris).', opts:['vapply() tidak membutuhkan nama fungsi','vapply() memaksa tipe output sesuai kontrak (FUN.VALUE) sehingga langsung ketahuan jika hasilnya meleset','sapply() tidak bisa membaca angka','vapply() otomatis menghapus NA'], ans:1, exp:'`sapply()` bisa berubah-ubah tipe outputnya (kadang vektor, kadang list). `vapply()` menjamin tipe dan panjang output selalu konsisten.' },
+        { type:'mc', q:'Berapa koefisien variasi (KV = sd/mean × 100%) dari vektor `c(10, 10, 10)` dan apa bahaya jika kita menghitung KV pada data yang memiliki `mean(x) == 0`?', hint:'Semua angkanya kembar, sehingga simpangan bakunya 0. Bagaimana jika penyebutnya 0?', opts:['KV = 100%; aman jika mean = 0','KV = 0%; jika mean = 0 akan terjadi pembagian dengan nol (Inf atau NaN)','KV = 10%; menjadi 0 jika mean = 0','Error pada c(10,10,10)'], ans:1, exp:'Data seragam `[10,10,10]` memiliki sd = 0 sehingga KV = 0%. Namun jika mean = 0 (mis. data terpusat/selisih), sd/0 menghasilkan `Inf` atau `NaN`.' },
+        { type:'mc', q:'Seorang peneliti mencoba 50 angka `set.seed()` berbeda lalu hanya melaporkan hasil dari seed yang kebetulan memberi nilai rata-rata paling tinggi. Apa masalahnya?', hint:'Mengapa seed sebenarnya diciptakan dalam ilmu statistika?', opts:['Tidak ada masalah karena tetap memakai kode','Melanggar etika reproduksibilitas (cherry-picking) karena hasil jadi bias oleh pemilihan acak','Membuat komputer lambat','Seed hanya boleh angka genap'], ans:1, exp:'`set.seed()` dipakai sekali untuk mengunci agar hasil eksperimen bisa diverifikasi orang lain—bukan untuk memancing hasil yang diinginkan.' }
+      ]
+    },
+    {
+      id:'m4', num:4, pdf:'p04', time:'~18 menit',
+      title:'Penyiapan Data dengan dplyr dan tidyr',
+      summary:'Merapikan data mentah menjadi format Tidy, merangkai alur pipe |>, menggabung tabel dengan 6 jenis Join, pivot lebar↔panjang, dan konkordansi pemekaran wilayah.',
+      flow:['Rangkai pipeline |> langkah demi langkah','Pahami 6 Join & jebakan many-to-many','Putar tabel Lebar ↔ Panjang','Satukan wilayah pemekaran (Konkordansi)'],
+      intisari:[
+        'Tidy data punya 3 syarat: setiap variabel 1 kolom, setiap observasi 1 baris, setiap nilai 1 sel.',
+        'Urutan pipe `dplyr` yang benar adalah `filter()` → `group_by()` → `summarise()` → `arrange()`. Jangan tulis `group_by()` sesudah `summarise()`.',
+        'Kunci ganda pada kedua tabel saat join memicu ledakan baris (*many-to-many*). Untuk data panel multi-tahun, selalu gunakan kunci majemuk `join_by(kode, tahun)`.',
+        'Saat membandingkan wilayah yang mengalami pemekaran antar tahun, jumlahkan dulu pembilang (mis. jiwa miskin) dan penyebut (total penduduk)—jangan merata-ratakan persentase!'
+      ],
+      quiz:[
+        { type:'mc', q:'Diberikan dua tabel kecil dengan kolom kunci `id`: Tabel A memiliki `id = [1, 2, 2, 3]` dan Tabel B memiliki `id = [2, 2, 4]`. Berapa jumlah baris hasil `inner_join(A, B, by = "id")`?', hint:'Hitung berapa pasangan kombinasi `id = 2` antara tabel A (2 baris) dan tabel B (2 baris).', opts:['2 baris','4 baris','5 baris','6 baris'], ans:1, exp:'Hanya `id = 2` yang cocok di kedua tabel. Karena muncul 2× di A dan 2× di B, terjadi perkalian silang: 2 × 2 = 4 baris (many-to-many).' },
+        { type:'mc', q:'Perhatikan kode: `df |> filter(wilayah = "Kota") |> summarise(m = mean(x)) |> group_by(kab)`. Dua kesalahan logika mana yang ada di sana?', hint:'Cek operator perbandingan di `filter()` dan urutan `group_by()`.', opts:['Harusnya `==` di filter, dan `group_by(kab)` harus diletakkan SEBELUM `summarise()`','Tidak boleh memakai pipe `|>`','Nama kolom `kab` harus di dalam tanda kutip','mean(x) tidak boleh di dalam summarise()'], ans:0, exp:'Di R, perbandingan sama dengan memakai `==` (bukan `=`). Selain itu `summarise()` sudah meringkas seluruh tabel menjadi 1 baris, sehingga `group_by()` sesudahnya tidak berguna.' },
+        { type:'mc', q:'Dua file CSV tahun 2023 dan 2024 digabung dengan `bind_rows()`. Ternyata file 2023 memakai nama kolom `penduduk`, sedangkan 2024 memakai `jml_penduduk`. Apa yang terjadi?', hint:'`bind_rows()` mencocokkan kolom berdasarkan nama persisnya.', opts:['R otomatis menggabungkan keduanya karena artinya sama','Terbentuk dua kolom terpisah yang masing-masing setengah penuh berisi NA','R menghentikan proses dengan error fatal','Baris tahun 2024 dibuang'], ans:1, exp:'`bind_rows()` menghasilkan kolom `penduduk` (NA di baris 2024) dan `jml_penduduk` (NA di baris 2023). Selalu seragamkan nama kolom dengan `rename()` sebelum digabung.' },
+        { type:'mc', q:'Wilayah Induk (800 jiwa, 80 miskin) dimekarkan bersama Wilayah Baru (200 jiwa, 60 miskin). Berapa persen kemiskinan gabungan yang sebanding dengan tahun sebelum pemekaran?', hint:'Hitung total orang miskin dibagi total penduduk gabungan.', opts:['20,0% (rata-rata dari 10% dan 30%)','14,0% ((80+60) / (800+200))','10,0%','30,0%'], ans:1, exp:'Jangan pernah merata-ratakan persentase dari kelompok beda ukuran! Total miskin = 140, total penduduk = 1.000 → 140/1000 = 14,0%.' },
+        { type:'mc', q:'Dua tanggal bertipe teks `"02/04/2026"` dan `"31/03/2026"` diurutkan secara alfabetis (`arrange()`). Mengapa `"02/04/2026"` muncul duluan padahal terjadi lebih akhir?', hint:'Komputer membandingkan teks karakter per karakter dari kiri.', opts:['Karena bulan April sebelum Maret','Karena sebagai teks, karakter "0" lebih kecil dari "3"; solusinya ubah dulu pakai `dmy()`','Karena tahun 2026 kabisat','Karena R salah mengurutkan angka'], ans:1, exp:'Teks diurutkan secara leksikografis. Konversi ke tipe Date dengan `lubridate::dmy()` agar pengurutan mengikuti kronologi kalender yang benar.' }
+      ]
+    },
+    {
+      id:'m5', num:5, pdf:'p05', time:'~20 menit',
+      title:'Statistik Deskriptif, Sebaran Peluang, dan Dalil Limit Pusat',
+      summary:'Membaca kemencengan dan pencilan secara visual, menggunakan fungsi sebaran d/p/q/r dengan tepat, serta membuktikan Dalil Limit Pusat lewat simulasi.',
+      flow:['Geser pencilan & lihat efek masking','Visualisasi kurva d / p / q','Buktikan Dalil Limit Pusat (Live Canvas)','Pahami cara baca Q-Q Plot'],
+      intisari:[
+        'Pagar Tukey (`1,5 × IQR`) tahan terhadap pencilan karena memakai kuartil. Sebaliknya skor `|z| > 3` rawan *masking effect* karena nilai ekstrem ikut membesarkan mean dan SD.',
+        'Pada sebaran diskrit (Binomial/Poisson), `lower.tail = FALSE` menghitung `P(X > q)`. Jadi untuk `P(X ≥ k)`, masukkan `k − 1`.',
+        'Dalil Limit Pusat (CLT) menyatakan bahwa **sebaran rata-rata sampel** mendekati Normal saat ukuran sampel `n` membesar—bukan bentuk histogram data aslinya!',
+        'Transformasi log pada data menceng kanan membantu menyederhanakan kemencengan dan menstabilkan ragam untuk pemodelan linear.'
+      ],
+      quiz:[
+        { type:'text', q:'Dari suatu data diketahui `Q1 = 10`, `Median = 15`, `Q3 = 20`. Berapakah batas pagar atas deteksi pencilan Tukey (`Q3 + 1,5 × IQR`)?', hint:'IQR = Q3 − Q1. Hitung 20 + 1,5 × (20 − 10).', placeholder:'Ketik angkanya saja', ans:['35','35.0'], exp:'IQR = 20 − 10 = 10. Batas pagar atas = 20 + (1,5 × 10) = 35. Nilai di atas 35 ditandai sebagai pencilan atas.' },
+        { type:'mc', q:'Untuk peubah acak diskrit $X \\sim \\text{Binomial}(10, p)$, mengapa menulis `pbinom(8, 10, p, lower.tail = FALSE)` SALAH untuk menghitung $P(X \\ge 8)$?', hint:'Ingat definisi ketat `lower.tail = FALSE` adalah tanda lebih dari (>), bukan ≥.', opts:['Harusnya memakai dbinom()','Karena `lower.tail = FALSE` menghitung `P(X > 8)`, sehingga nilai X=8 terlewat! Yang benar `pbinom(7, 10, p, lower.tail = FALSE)`','Karena angka 10 harus dikurangi 1','Karena peluang Binomial tidak bisa ekor kanan'], ans:1, exp:'Untuk peubah diskrit, `P(X ≥ 8)` sama dengan `P(X > 7)`. Karena itu argumen `q` yang dimasukkan harus `8 − 1 = 7`.' },
+        { type:'mc', q:'Transformasi monoton naik seperti `log(y)` dilakukan pada variabel pengeluaran `y` yang positif. Apa pengaruhnya terhadap korelasi peringkat Spearman dibanding Pearson?', hint:'Apakah `log(y)` mengubah urutan peringkat dari nilai terkecil ke terbesar?', opts:['Spearman tetap sama persis, sedangkan Pearson berubah','Pearson tetap sama, sedangkan Spearman berubah','Keduanya menjadi 0','Keduanya menjadi negatif'], ans:0, exp:'Fungsi log mempertahankan urutan peringkat sehingga korelasi Spearman tidak berubah sama sekali. Sebaliknya Pearson mengukur kelurusan linear sehingga nilainya berubah.' },
+        { type:'mc', q:'Benar atau salah pernyataan ini: "Jika suatu survei pendapatan masyarakat yang sangat menceng kanan diambil dari 10.000 orang, bentuk histogram data aslinya pasti berubah menjadi lonceng Normal."', hint:'Pisahkan antara "histogram data asli" dengan "histogram rata-rata dari banyak sampel".', opts:['Benar, karena 10.000 sudah sangat besar (>30)','Salah! Yang mendekati Normal adalah sebaran *rata-rata sampel* jika penarikan diulang berkali-kali, sedangkan data aslinya tetap menceng kanan','Benar hanya jika memakai median','Salah, karena minimal harus 100.000 orang'], ans:1, exp:'Ini miskonsepsi paling umum tentang Dalil Limit Pusat. Menambah jumlah responden pada satu sampel besar membuat histogram data asli makin menyerupai bentuk *populasi* yang memang menceng kanan.' },
+        { type:'mc', q:'Sebuah nilai sangat ekstrem ikut dimasukkan ke dalam data kecil `[10, 12, 14, 15, 16, 150]`. Mengapa aturan `|z| > 3` justru bisa gagal menangkap `150` sebagai pencilan?', hint:'Hitung bagaimana nasib nilai mean dan SD ketika 150 ikut dihitung.', opts:['Karena z-score hanya untuk angka negatif','Karena 150 ikut menarik mean ke atas dan memperbesar SD drastis (masking effect), sehingga skor z-nya sendiri mengecil di bawah 3','Karena data kurang dari 30 baris','Karena 150 terlalu bulat'], ans:1, exp:'Pada data `[10,12,14,15,16,150]`, `mean = 36.2` dan `SD = 55.8`, sehingga skor-z dari 150 hanyalah `(150−36.2)/55.8 = 2.04` (di bawah 3!). Inilah *masking effect*.' }
+      ]
+    },
+    {
+      id:'m6', num:6, pdf:'p06', time:'~18 menit',
+      title:'Visualisasi Data dengan ggplot2 dan Git',
+      summary:'Menyusun grafik berlapis dengan Grammar of Graphics, memastikan visualisasi jujur terhadap mata pembaca, dan berkolaborasi aman menggunakan Git.',
+      flow:['Bangun plot ggplot2 lapis demi lapis','Uji distorsi memotong sumbu Y','Baca interaksi 2 garis (sejajar vs silang)','Lacak alur Git & .gitignore'],
+      intisari:[
+        'Letakkan pemetaan kolom data di DALAM `aes()`. Letakkan nilai warna/ukuran tetap (seperti `colour = "blue"`) di LUAR `aes()`.',
+        'Untuk diagram batang (*bar chart*), sumbu Y wajib mulai dari 0 agar rasio tinggi batang jujur mewakili rasio nilai aslinya.',
+        'Pada plot interaksi, garis yang sejajar menandakan selisih yang sama di tiap kelompok. Garis yang tidak sejajar atau bersilangan memberi petunjuk adanya interaksi.',
+        'Menambahkan file ke `.gitignore` hanya mencegah pelacakan file baru—file yang sudah telanjur di-commit sebelumnya tetap dilacak Git.'
+      ],
+      quiz:[
+        { type:'mc', q:'Mengapa menulis `geom_point(aes(colour = "blue"))` di ggplot2 justru menghasilkan titik berwarna merah/salmon dengan legenda bertuliskan `"blue"`?', hint:'Apa pun yang ditulis di dalam `aes()` dianggap ggplot2 sebagai variabel kategori.', opts:['Karena tema default ggplot2 buta warna','Di dalam `aes()`, teks `"blue"` diperlakukan sebagai kategori konstan satu nilai sehingga ggplot2 memakai warna default pertamanya (salmon)','Karena ejaan resminya harus `color` bukan `colour`','Karena kurang `theme_minimal()`'], ans:1, exp:'Untuk mewarnai seluruh titik menjadi biru tetap, pindahkan ke luar `aes()`: `geom_point(colour = "blue")`.' },
+        { type:'mc', q:'Kamu sudah meringkas data menjadi tabel 2 baris (`wilayah`, `rata_pengeluaran`). Geom mana yang tepat untuk menggambar tinggi batang langsung dari kolom `rata_pengeluaran`?', hint:'Beda `geom_bar()` (menghitung frekuensi otomatis) vs `geom_col()` (membaca kolom tinggi y).', opts:['geom_bar()','geom_col()','geom_histogram()','geom_boxplot()'], ans:1, exp:'`geom_col()` menggunakan `stat = "identity"` sehingga langsung menggambar nilai kolom `y` dari tabel ringkasan.' },
+        { type:'mc', q:'Dua wilayah memiliki nilai kemiskinan `10%` dan `12%` (rasio asli `1,2×`). Jika seseorang membuat diagram batang dengan sumbu Y dipotong mulai dari `9%`, berapa rasio tinggi visual batang kedua dibanding pertama?', hint:'Hitung (12 − 9) dibagi (10 − 9).', opts:['Tetap 1,2×','3,0× (terlihat tiga kali lipat lebih tinggi!)','2,0×','0,5×'], ans:1, exp:'Tinggi batang pertama = 10−9 = 1 satuan, batang kedua = 12−9 = 3 satuan. Secara visual terlihat 3× lebih parah padahal selisih aslinya hanya 1,2×.' },
+        { type:'mc', q:'Grafik garis rata-rata upah menunjukkan bahwa di Kota, garis Formal dan Informal berjarak lebar, sedangkan di Desa kedua garis hampir berimpit. Apa makna visual tersebut?', hint:'Apakah gap upah Formal–Informal besarnya sama di Kota dan Desa?', opts:['Tidak ada hubungan antara sektor dan upah','Ada petunjuk interaksi antara wilayah (Kota/Desa) dan sektor kerja (Formal/Informal)','Grafik pasti salah karena tidak sejajar','Rata-rata upah Kota lebih rendah'], ans:1, exp:'Ketika selisih (kemiringan) satu variabel berubah bergantung pada kelompok variabel lain, grafik menunjukkan adanya petunjuk interaksi.' },
+        { type:'mc', q:'Kamu tidak sengaja sudah me-commit file rahasia `.Renviron` ke Git. Setelah itu kamu menulis `.Renviron` ke dalam file `.gitignore`. Apakah Git otomatis berhenti melacaknya?', hint:'Perhatikan perbedaan antara "untracked file" dan "tracked file".', opts:['Ya, langsung terhapus dari Git','Tidak! `.gitignore` hanya berlaku bagi file baru yang belum pernah dilacak; file lama tetap dilacak sampai dikeluarkan dengan `git rm --cached`','Ya, asal di-restart dulu','Hanya berlaku di GitHub'], ans:1, exp:'File yang sudah berada di riwayat commit tetap dipantau oleh Git. Gunakan `git rm --cached .Renviron` agar berhenti dilacak tanpa menghapus file di laptopmu.' }
+      ]
+    },
+    {
+      id:'m7', num:7, pdf:'p07', time:'~15 menit',
+      title:'Aplikasi Statistik Interaktif dengan RShiny',
+      note:'Catatan ringan: halaman Modul 7 belum lengkap pada PDF awal, sehingga bagian ini fokus pada pemahaman logika inti & arsitektur RShiny untuk persiapan proyek kelompok.',
+      summary:'Mengubah skrip analisis R menjadi aplikasi web interaktif lewat 3 konsep: tampilan (UI), logika (Server), dan pembaruan hemat komputasi (Reactivity).',
+      flow:['Coba Live Mini-App & Reactive Graph','Pahami anatomi ui / server / shinyApp','Bedakan reactive() vs eventReactive()','Rancang blueprint proyek kelompok'],
+      intisari:[
+        'Aplikasi Shiny terdiri dari `ui` (menata input & tempat output), `server` (menghitung ulang di R), dan `shinyApp(ui, server)`.',
+        'Gunakan `reactive({ ... })` untuk memfilter data yang dipakai beberapa output sekaligus—hasilnya di-cache sehingga filter tidak dijalankan berulang-ulang.',
+        'Objek reactive dipanggil seperti fungsi menggunakan tanda kurung: `data_saring()`.',
+        'Untuk simulasi atau perhitungan berat, gunakan `actionButton` + `eventReactive()` supaya aplikasi tidak macet setiap kali pengguna menggeser slider.'
+      ],
+      quiz:[
+        { type:'text', q:'Di UI kamu membuat widget `sliderInput("batas", "Batas Umur:", 17, 70, 30)`. Bagaimana cara membaca nilai pilihan pengguna tersebut di dalam `server`?', hint:'Semua nilai input UI dikumpulkan ke dalam objek `input` dengan tanda `$`.', placeholder:'contoh: input$...', ans:['input$batas'], exp:'Di sisi `server`, setiap widget input diakses lewat `input$<inputId>`. Karena ID-nya `"batas"`, panggil `input$batas`.' },
+        { type:'mc', q:'Sebuah dashboard Shiny memiliki 3 output (histogram, tabel, dan ringkasan angka) yang semuanya memakai data hasil filter yang sama. Apa manfaat membungkus proses filter di dalam `reactive()`?', hint:'Pikirkan apa yang terjadi saat pengguna hanya mengubah jumlah *bins* histogram.', opts:['Membuat ukuran file lebih kecil','Hasil filter disimpan sementara (cache); saat jumlah bins diubah, filter data TIDAK dijalankan ulang','Menghapus kebutuhan akan server','Otomatis mengunggah ke GitHub'], ans:1, exp:'`reactive()` hanya menghitung ulang jika input yang ia pakai sendiri berubah. Ini membuat aplikasi jauh lebih cepat dan responsif.' },
+        { type:'mc', q:'Apa kesalahan pada baris kode server berikut: `output$grafik <- ggplot(df, aes(x = umur)) + geom_histogram()`?', hint:'Semua output grafis di server wajib dibungkus dalam fungsi `render*()`.', opts:['Kurang fungsi `renderPlot({ ... })` pembungkus','Nama output tidak boleh `grafik`','ggplot2 tidak bisa dipakai di Shiny','Kurang `library(dplyr)`'], ans:0, exp:'Output di Shiny wajib dibungkus `renderPlot({ ... })` agar dapat bereaksi secara dinamis saat input berubah.' },
+        { type:'mc', q:'Kapan waktu paling tepat menggunakan `actionButton()` yang dipasangkan dengan `eventReactive()`?', hint:'Bayangkan slider yang menggeser 10.000 kali simulasi Monte Carlo.', opts:['Saat hanya menampilkan teks judul','Saat perhitungan memakan waktu berat, sehingga kita ingin menunggu pengguna selesai mengatur semua input lalu menekan tombol "Jalankan"','Pada setiap aplikasi Shiny wajib dipakai','Hanya jika ingin menyimpan file CSV'], ans:1, exp:'`eventReactive()` mencegah komputasi berat terpicu berkali-kali di tengah-tengah pengguna menggeser slider.' },
+        { type:'mc', q:'Satu kelompok berisi 4 mahasiswa mengerjakan proyek Shiny bersama di GitHub. Kebiasaan mana yang paling efektif mencegah bentrok kode (*merge conflict*)?', hint:'Pisahkan tanggung jawab file dan selalu sinkron sebelum mulai mengetik.', opts:['Semua mengedit file `app.R` di jam yang sama','Jalankan `git pull` sebelum mulai bekerja dan pecah fitur besar ke file/modul terpisah','Kirim file lewat chat grup setiap malam','Jangan pernah melakukan commit'], ans:1, exp:'Selalu `git pull` di awal sesi kerja dan membagi bagian UI/server ke modul yang jelas mengurangi risiko *merge conflict* secara drastis.' }
+      ]
+    }
+  ];
+
+  // 15 Soal Simulasi UTS (0% hafalan modul, 100% penalaran + mini data)
+  const SIM_QS = [
+    { m:'m1', q:'File `.qmd` gagal di-Render dengan pesan `object "dt" not found`, padahal `summary(dt)` berjalan normal di Console. Apa penyebabnya?', opts:['Console memakai sesi aktif sementara Quarto di-Render pada sesi baru yang bersih tanpa membaca Environment Console','Nama variabel terlalu pendek','Harus diubah ke Python','Format HTML tidak mendukung summary()'], ans:0, exp:'Pastikan baris impor `dt <- read.csv(...)` tertulis langsung di dalam chunk `.qmd`.' },
+    { m:'m1', q:'Apa output R dari `as.numeric(c("500", "1.200", "300,5"))`?', opts:['500, 1200, 300.5','500, 1.2, NA','NA, 1.2, NA','Error'], ans:1, exp:'"1.200" berubah diam-diam jadi 1.2 (silent bug) dan "300,5" menjadi NA.' },
+    { m:'m2', q:'Bandingkan tipe hasil R dari (A) `c(TRUE, 2, "3")` dan (B) `c(FALSE, 5L, 2)`.', opts:['A: character, B: double','A: double, B: integer','Keduanya character','A: logical, B: double'], ans:0, exp:'A mengandung teks "3" → character. B mencampur logical, integer, dan double → double.' },
+    { m:'m2', q:'Diberikan `x = [15, 25, 35, 45]`. Hasil `x[-1]` di R dan Python berturut-turut adalah:', opts:['R: 45 | Python: 45','R: [25, 35, 45] | Python: 45','R: 15 | Python: 45','R: error | Python: 35'], ans:1, exp:'Di R `[-1]` membuang elemen ke-1; di Python `[-1]` mengambil elemen terakhir.' },
+    { m:'m2', q:'Apa perilaku default saat menghitung rata-rata `[10, NA/NaN, 20]` di R (`mean()`) vs pandas (`Series.mean()`)?', opts:['Keduanya menghasilkan 15','R menghasilkan NA (butuh na.rm=TRUE); pandas melewati NaN dan menghasilkan 15','R menghasilkan 15; pandas menghasilkan NaN','Keduanya error'], ans:1, exp:'R sangat ketat (default `na.rm = FALSE`), sedangkan pandas default `skipna = True`.' },
+    { m:'m3', q:'Pada vektor `umur <- c(22, 65, 40)`, mengapa `if (umur >= 60) "Lansia" else "Bukan"` gagal dijalankan di R 4.5?', opts:['Umur 65 terlalu besar','if() hanya menerima 1 kondisi logis, sedangkan `umur >= 60` panjangnya 3. Gunakan `ifelse()`.','Teks harus huruf kapital','Kurang library(dplyr)'], ans:1, exp:'Gunakan `ifelse(umur >= 60, "Lansia", "Bukan")` untuk evaluasi vektor.' },
+    { m:'m3', q:'Perhatikan fungsi: `cek <- function(v){ for(x in v){ if(x>5) return("ADA"); return("TIDAK") } }`. Jika dipanggil `cek(c(2, 8))`, apa outputnya?', opts:['"ADA"','"TIDAK" (bug! return kedua menghentikan loop di iterasi pertama saat x=2)','c("TIDAK","ADA")','NULL'], ans:1, exp:'`return("TIDAK")` seharusnya diletakkan di LUAR blok `for`, sesudah semua elemen diperiksa.' },
+    { m:'m3', q:'Pada populasi terbatas `N = 100`, dibanding sampel `n = 10`, mana pengaruh faktor koreksi populasi terhingga (`√(1 − n/N)`) saat `n = 90`?', opts:['Membuat galat baku (SE) jauh lebih kecil karena 90% populasi sudah teramati','Membuat SE jauh lebih besar','Tidak ada pengaruh','Membuat nilai rata-rata menjadi 0'], ans:0, exp:'Saat `n=10`, FPC = √0.9 = 0.95. Saat `n=90`, FPC = √0.1 = 0.32 (SE menyusut tajam!).' },
+    { m:'m4', q:'Tabel A: `id=[1,2,3]` dan Tabel B: `id=[2,2,4]`. Berapa baris hasil `left_join(A, B, by = "id")`?', opts:['3 baris','4 baris (karena id=2 pada A dipasangkan dengan dua baris id=2 pada B)','2 baris','5 baris'], ans:1, exp:'`left_join` mempertahankan semua baris A (id 1 dan 3 masing-masing 1 baris), sedangkan id 2 berlipat menjadi 2 baris → total 4 baris.' },
+    { m:'m4', q:'Wilayah Induk (600 jiwa, 60 miskin) dan Wilayah Baru (400 jiwa, 80 miskin) digabung kembali lewat konkordansi. Berapa % kemiskinan gabungannya?', opts:['15% (rata-rata dari 10% dan 20%)','14% (140 / 1000)','10%','20%'], ans:1, exp:'Jumlahkan pembilang dan penyebut: (60+80)/(600+400) = 140/1000 = 14%.' },
+    { m:'m5', q:'Diketahui `Q1 = 20`, `Median = 25`, `Q3 = 32`. Berapakah batas pagar atas pencilan Tukey (`Q3 + 1,5 × IQR`)?', opts:['44','50','38','56'], ans:1, exp:'IQR = 32 − 20 = 12. Pagar atas = 32 + 1,5 × 12 = 50.' },
+    { m:'m5', q:'Untuk $X \\sim \\text{Binomial}(n=6, p=0.5)$, sintaks R mana yang benar menghitung $P(X \\ge 4)$?', opts:['pbinom(4, 6, 0.5, lower.tail = FALSE)','pbinom(3, 6, 0.5, lower.tail = FALSE)','dbinom(4, 6, 0.5)','qbinom(4, 6, 0.5)'], ans:1, exp:'Karena diskrit, `P(X ≥ 4) = P(X > 3)` → gunakan `3` dengan `lower.tail = FALSE`.' },
+    { m:'m5', q:'Manakah pernyataan yang BENAR mengenai Dalil Limit Pusat (CLT)?', opts:['Jika populasi menceng kanan dan kita menarik satu sampel 500 orang, histogram data mentahnya menjadi Normal','Saat ukuran sampel `n` membesar, sebaran dari banyak *rata-rata sampel* akan mendekati Normal meski populasinya menceng','CLT hanya berlaku jika populasi aslinya sudah Normal','CLT hanya berlaku untuk median'], ans:1, exp:'CLT selalu berbicara tentang *sebaran rata-rata sampel* (`x̄`), bukan sebaran data individu.' },
+    { m:'m6', q:'Nilai batang A = 10 dan B = 12 (rasio asli 1,2×). Jika sumbu Y diagram batang dimulai dari 8, berapa rasio tinggi visual B dibanding A?', opts:['1,2×','2,0× (terlihat 2 kali lipat!)','4,0×','1,5×'], ans:1, exp:'Tinggi visual A = 10−8 = 2, tinggi visual B = 12−8 = 4. Rasio visual = 4/2 = 2,0× (menyesatkan).' },
+    { m:'m7', q:'Di RShiny, mengapa memfilter dataset di dalam `reactive({ ... })` lebih baik daripada mengulang kode `filter()` di dalam setiap `renderPlot()` dan `renderTable()`?', opts:['Karena `reactive()` menyimpan hasil (cache) sehingga filter hanya dijalankan ulang bila input filter benar-benar berubah','Agar tidak perlu membuat UI','Agar otomatis menjadi PDF','Karena `renderTable()` tidak mendukung dplyr'], ans:0, exp:'Caching reaktif menghemat komputasi dan menjaga seluruh output selalu sinkron dengan 1 sumber kebenaran.' }
+  ];
+
+  // Dataset mini untuk Lab M1, M3, M7
+  const MINI_SURVEI = [
+    { id:'RT1', wil:'Kota', peng:1800, umur:29 },
+    { id:'RT2', wil:'Kota', peng:2400, umur:42 },
+    { id:'RT3', wil:'Kota', peng:3950, umur:54 },
+    { id:'RT4', wil:'Kota', peng:2150, umur:35 },
+    { id:'RT5', wil:'Kota', peng:5100, umur:62 },
+    { id:'RT6', wil:'Desa', peng:1200, umur:27 },
+    { id:'RT7', wil:'Desa', peng:1550, umur:48 },
+    { id:'RT8', wil:'Desa', peng:1900, umur:64 },
+    { id:'RT9', wil:'Desa', peng:1400, umur:31 },
+    { id:'RT10', wil:'Desa', peng:1750, umur:39 },
+    { id:'RT11', wil:'Kota', peng:2900, umur:44 },
+    { id:'RT12', wil:'Desa', peng:1350, umur:25 }
+  ];
+
+  /* =========================================================================
+     3. HASH ROUTER (100% GitHub Pages Ready)
+     ========================================================================= */
+  let curRoute = '/home';
+  let curMod = 'm1';
+  let curTab = 'konsep';
+
+  function parseHash() {
+    const h = window.location.hash;
+    if (!h || h === '#' || h === '#/') return '/home';
+    return h.startsWith('#') ? h.slice(1) : h;
+  }
+  function go(path) {
+    window.location.hash = '#' + path;
+  }
+  window.addEventListener('hashchange', () => {
+    curRoute = parseHash();
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  function applyTheme() {
+    document.documentElement.classList.toggle('dark', state.theme === 'dark');
+  }
+  function toggleTheme() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(); persist();
+  }
+  function syncNavUI() {
+    document.querySelectorAll('#desktop-nav [data-nav]').forEach(a => {
+      const r = a.dataset.nav;
+      const active = (r === '/home' && curRoute === '/home') || (r !== '/home' && curRoute.startsWith(r));
+      a.className = `px-3 py-1.5 rounded-lg text-sm font-medium transition ${active ? 'bg-navy/10 dark:bg-white/10 text-navy dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+    });
+    const lbl = document.getElementById('nav-profile-label');
+    if (lbl) lbl.textContent = state.profile.nama ? state.profile.nama.split(' ')[0] : 'Akun Lokal';
+  }
+
+  /* =========================================================================
+     4. MODAL AKUN & PDF
+     ========================================================================= */
+  function openAccountModal() {
+    document.getElementById('prof-nama').value = state.profile.nama || '';
+    document.getElementById('prof-nim').value = state.profile.nim || '';
+    document.getElementById('acc-done').textContent = `${MODS.filter(m => state.done[m.id]).length}/7`;
+    document.getElementById('acc-best').textContent = state.simBest !== null ? `${state.simBest}%` : '—';
+    document.getElementById('reset-confirm').classList.add('hidden');
+    document.getElementById('reset-btn-1').classList.remove('hidden');
+    const el = document.getElementById('account-modal');
+    el.classList.remove('hidden'); el.classList.add('flex');
+  }
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    el.classList.add('hidden'); el.classList.remove('flex');
+    if (id === 'pdf-modal') document.getElementById('pdf-iframe').src = '';
+  }
+  function saveProfile(e) {
+    e.preventDefault();
+    state.profile = { nama: document.getElementById('prof-nama').value.trim(), nim: document.getElementById('prof-nim').value.trim() };
+    persist(); closeModal('account-modal'); toast('Profil lokal disimpan');
+  }
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `progres_k242310_${state.profile.nim || 'lokal'}.json`;
+    a.click();
+    toast('Progres berhasil diunduh (.json)');
+  }
+  function importJson(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        state = Object.assign(structuredClone(EMPTY_STATE), JSON.parse(ev.target.result));
+        applyTheme(); persist(); closeModal('account-modal'); render(); toast('Progres berhasil diimpor');
+      } catch { toast('File JSON tidak valid', 'err'); }
+    };
+    r.readAsText(f);
+  }
+  function doReset() {
+    state = structuredClone(EMPTY_STATE);
+    localStorage.removeItem(STORE_KEY);
+    applyTheme(); persist(); closeModal('account-modal'); render(); toast('Data lokal telah direset', 'info');
+  }
+
+  function openPdfModal(id) {
+    const p = MATERI_PDF.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('pdf-modal-title').textContent = `${p.num} · ${p.title}`;
+    document.getElementById('pdf-modal-file').textContent = p.file ? `./materi/${p.file}` : 'Belum tersedia di repo — Anda bisa memilih PDF lokal';
+    const src = p.file ? `./materi/${p.file}` : '';
+    document.getElementById('pdf-iframe').src = src;
+    const dl = document.getElementById('pdf-modal-dl');
+    if (p.file) { dl.href = src; dl.classList.remove('hidden'); } else { dl.classList.add('hidden'); }
+    const el = document.getElementById('pdf-modal');
+    el.classList.remove('hidden'); el.classList.add('flex');
+  }
+  function previewLocalPdf(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const url = URL.createObjectURL(f);
+    document.getElementById('pdf-iframe').src = url;
+    document.getElementById('pdf-modal-file').textContent = `File lokal: ${f.name}`;
+  }
+
+  /* =========================================================================
+     5. MAIN RENDER
+     ========================================================================= */
+  function render() {
+    syncNavUI();
+    const app = document.getElementById('app');
+    if (curRoute === '/home') return renderHome(app);
+    if (curRoute === '/uts') return renderUtsList(app);
+    if (curRoute === '/uts/simulasi') return renderSimulasi(app);
+    if (curRoute.startsWith('/uts/m')) {
+      const id = curRoute.split('/')[2];
+      const mod = MODS.find(m => m.id === id);
+      if (mod) {
+        if (curMod !== id) { curMod = id; curTab = 'konsep'; state.lastMod = id; persist(); }
+        return renderModule(app, mod);
+      }
+      return go('/uts');
+    }
+    if (curRoute === '/uas') return renderUas(app);
+    if (curRoute === '/materi') return renderMateri(app);
+    go('/home');
+  }
+
+  /* ---- #/home ---- */
+  function renderHome(app) {
+    const done = MODS.filter(m => state.done[m.id]).length;
+    const last = MODS.find(m => m.id === state.lastMod) || MODS[0];
+    app.innerHTML = `
+      <div class="max-w-4xl mx-auto space-y-10 fade-in">
+        <section class="pt-6 pb-2 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800 text-xs font-semibold text-navy dark:text-sky-300">Politeknik Statistika STIS · Edisi 2026</div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-navy dark:text-white leading-tight">Pemrograman Statistika<br><span class="text-stis">K242310</span></h1>
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">Pahami logika R, Python, dan statistika resmi lewat penjelasan interaktif, bukan hafalan modul.</p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="#/uts" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-stis text-white font-semibold text-sm shadow-sm transition">Mulai Belajar UTS &rarr;</a>
+            <a href="#/materi" class="px-5 py-2.5 rounded-xl bg-white dark:bg-darkcard border border-slate-300 dark:border-slate-700 hover:border-stis text-navy dark:text-white font-semibold text-sm transition">Buka Slide PDF</a>
+          </div>
+        </section>
+
+        ${done > 0 || state.lastMod !== 'm1' ? `
+        <section class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold text-tealok">PROGRES BELAJAR UTS · ${done}/7 SELESAI</div>
+            <div class="font-bold text-base text-navy dark:text-white">Lanjut dari Modul ${last.num}: ${last.title}</div>
+          </div>
+          <a href="#/uts/${last.id}" class="shrink-0 px-4 py-2 rounded-lg bg-tealok/10 text-tealok font-semibold text-sm hover:bg-tealok hover:text-white transition">Lanjutkan &rarr;</a>
+        </section>` : ''}
+
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <a href="#/uts" class="group p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 hover:border-stis transition space-y-2">
+            <div class="text-xs font-mono font-semibold text-tealok">AKTIF</div>
+            <div class="font-bold text-lg text-navy dark:text-white group-hover:text-stis transition">UTS · Modul 1–7</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Penjelasan menyatu dengan input interaktif, latihan logika, dan simulasi 15 soal.</p>
+          </a>
+          <a href="#/uas" class="group p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 hover:border-warnamber transition space-y-2">
+            <div class="text-xs font-mono font-semibold text-warnamber">COMING SOON</div>
+            <div class="font-bold text-lg text-navy dark:text-white">UAS · Modul 8–14</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Roadmap Python, pandas, inferensi, ANOVA, dan regresi linear.</p>
+          </a>
+          <a href="#/materi" class="group p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 hover:border-stis transition space-y-2">
+            <div class="text-xs font-mono font-semibold text-stis">P01–P05 TERSEDIA</div>
+            <div class="font-bold text-lg text-navy dark:text-white group-hover:text-stis transition">Materi PDF</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Perpustakaan slide teori resmi per pertemuan, siap preview dan unduh.</p>
+          </a>
+        </section>
+      </div>`;
+  }
+
+  /* ---- #/uts ---- */
+  function getModQuizScore(modId) {
+    const q = state.quiz[modId];
+    if (!q || !q.checked) return null;
+    const mod = MODS.find(m => m.id === modId);
+    const ok = mod.quiz.filter((it, i) => q.correct && q.correct[i]).length;
+    return { ok, total: mod.quiz.length };
+  }
+  function renderUtsList(app) {
+    const done = MODS.filter(m => state.done[m.id]).length;
+    app.innerHTML = `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white">Blok UTS · Modul 1–7</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Setiap modul menggabungkan penjelasan singkat, input interaktif langsung, dan latihan penalaran.</p>
+          </div>
+          <div class="text-xs font-mono font-semibold text-tealok shrink-0">${done} / 7 modul selesai</div>
+        </div>
+
+        <a href="#/uts/simulasi" class="block p-5 sm:p-6 rounded-2xl bg-navy text-white hover:bg-stis transition shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs font-mono text-amber-300">SIMULASI UJIAN</div>
+            <div class="text-lg sm:text-xl font-bold">Simulasi UTS (15 Soal Logika &amp; Data Mini)</div>
+            <p class="text-xs text-sky-100/85">Tanpa hafalan modul — tersedia mode santai &amp; timer 25 menit.</p>
+          </div>
+          <div class="shrink-0 text-sm font-semibold px-4 py-2 rounded-lg bg-white/15">
+            ${state.simBest !== null ? `Skor Terbaik: ${state.simBest}%` : 'Mulai Simulasi →'}
+          </div>
+        </a>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${MODS.map(m => {
+            const sc = getModQuizScore(m.id);
+            const isDone = !!state.done[m.id];
+            return `
+            <a href="#/uts/${m.id}" class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 hover:border-stis transition flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-mono font-bold text-stis">MODUL ${m.num} · ${m.time}</span>
+                  ${isDone ? '<span class="text-xs font-semibold text-tealok">✓ Selesai</span>' : '<span class="text-xs text-slate-400">Belum selesai</span>'}
+                </div>
+                <h2 class="font-bold text-base text-navy dark:text-white leading-snug">${m.title}</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${m.summary}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                <span class="text-slate-500">${sc ? `Latihan: ${sc.ok}/${sc.total} benar` : 'Latihan belum dikerjakan'}</span>
+                <span class="font-semibold text-stis">Buka →</span>
+              </div>
+            </a>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+
+  /* ---- #/uas ---- */
+  function renderUas(app) {
+    const items = MATERI_PDF.filter(p => p.uas);
+    app.innerHTML = `
+      <div class="max-w-4xl mx-auto space-y-6 fade-in">
+        <div class="space-y-2">
+          <div class="text-xs font-mono font-semibold text-warnamber">COMING SOON</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white">Blok UAS · Modul 8–14</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Peta rencana pertemuan paruh kedua semester. Fokuskan persiapan Anda pada Blok UTS terlebih dahulu.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${items.map(p => `
+            <div class="p-4 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 flex items-start gap-3">
+              <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold text-slate-500 shrink-0">${p.num}</span>
+              <div>
+                <div class="font-semibold text-sm text-navy dark:text-white">${p.title}</div>
+                <div class="text-xs text-slate-400 mt-0.5">Coming Soon · UAS</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  /* ---- #/materi (Perpustakaan PDF per Pertemuan) ---- */
+  let matFilter = 'all';
+  function renderMateri(app) {
+    const list = MATERI_PDF.filter(p => matFilter === 'all' || p.group === matFilter);
+    app.innerHTML = `
+      <div class="space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white">Materi PDF per Pertemuan</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Slide teori resmi dari folder <code class="text-xs px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">./materi/</code>.</p>
+          </div>
+          <div class="flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-semibold shrink-0">
+            ${[['all','Semua (14)'],['uts','UTS (P01–P07)'],['uas','UAS (P08–P14)']].map(([k,lbl]) =>
+              `<button onclick="matFilter='${k}'; renderMateri(document.getElementById('app'))" class="px-3 py-1.5 rounded-lg transition ${matFilter===k?'bg-white dark:bg-darkcard text-navy dark:text-white shadow-sm':'text-slate-500'}">${lbl}</button>`
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${list.map(p => `
+            <div class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded font-mono text-xs font-bold ${p.avail?'bg-stis/10 text-stis':'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${p.num}</span>
+                  <span class="text-xs font-medium ${p.avail?'text-tealok':p.uas?'text-slate-400':'text-warnamber'}">${p.avail?'Tersedia':p.uas?'Coming Soon · UAS':'Slide Belum Tersedia'}</span>
+                </div>
+                <h3 class="font-bold text-base text-navy dark:text-white leading-snug">${p.title}</h3>
+                <div class="text-xs font-mono text-slate-400 truncate">${p.file ? `${p.file} · ${p.size}` : (p.uas ? 'Materi paruh UAS' : 'Menunggu unggahan PDF')}</div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                  ${p.avail ? `
+                    <button onclick="openPdfModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-stis text-white text-xs font-semibold transition">Preview</button>
+                    <a href="./materi/${p.file}" download class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Unduh</a>
+                  ` : !p.uas ? `
+                    <button onclick="openPdfModal('${p.id}')" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Preview File Lokal (.pdf)</button>
+                  ` : `<span class="text-xs text-slate-400">Segera hadir</span>`}
+                </div>
+                ${p.mod ? `<a href="#/uts/${p.mod}" class="text-xs font-semibold text-stis hover:underline">Modul Interaktif →</a>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  /* ---- #/uts/mX (MODULE VIEW) ---- */
+  function renderModule(app, mod) {
+    const isDone = !!state.done[mod.id];
+    const pdfObj = MATERI_PDF.find(p => p.id === mod.pdf);
+    app.innerHTML = `
+      <div class="space-y-6 fade-in">
+        <!-- Module Header -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <a href="#/uts" class="text-xs font-semibold text-slate-500 hover:text-stis transition">&larr; Kembali ke Daftar Modul</a>
+            <div class="flex items-center gap-2">
+              <button onclick="openPdfModal('${mod.pdf}')" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Lihat Slide ${pdfObj ? pdfObj.num : ''}</button>
+              <button onclick="state.done['${mod.id}']=!state.done['${mod.id}']; persist(); renderModule(document.getElementById('app'), MODS.find(x=>x.id==='${mod.id}')); toast(state.done['${mod.id}']?'Modul ditandai selesai':'Status selesai dibatalkan');" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${isDone?'bg-tealok text-white':'bg-navy text-white hover:bg-stis'}">${isDone?'✓ Selesai':'Tandai Selesai'}</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs font-mono font-bold text-stis">MODUL ${mod.num} · ${mod.time}</div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-navy dark:text-white mt-0.5">${mod.title}</h1>
+            ${mod.note ? `<div class="mt-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200">${mod.note}</div>` : ''}
+          </div>
+        </div>
+
+        <!-- 4 Clean Tabs -->
+        <div class="flex overflow-x-auto gap-1 border-b border-slate-200 dark:border-slate-800 custom-scroll">
+          ${[['konsep','Pahami Konsep'],['latihan','Latihan Logika'],['kasus','Studi Kasus Mini'],['intisari','Intisari']].map(([k,l]) =>
+            `<button onclick="curTab='${k}'; renderModule(document.getElementById('app'), MODS.find(x=>x.id==='${mod.id}'));" class="shrink-0 px-4 py-2.5 text-sm font-semibold border-b-2 transition ${curTab===k?'border-stis text-stis':'border-transparent text-slate-500 hover:text-navy dark:hover:text-white'}">${l}</button>`
+          ).join('')}
+        </div>
+
+        <div id="mod-tab-body"></div>
+      </div>`;
+    const body = document.getElementById('mod-tab-body');
+    if (curTab === 'konsep') renderTabKonsep(body, mod);
+    else if (curTab === 'latihan') renderTabLatihan(body, mod);
+    else if (curTab === 'kasus') renderTabKasus(body, mod);
+    else renderTabIntisari(body, mod);
+  }
+
+  /* ---- TAB 1: PAHAMI KONSEP (Penjelasan + Input Menyatu!) ---- */
+  function renderTabKonsep(el, mod) {
+    const intro = `
+      <div class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 space-y-3 mb-6">
+        <div class="text-xs font-bold text-stis uppercase tracking-wide">Pertemuan ini sebenarnya ngapain sih?</div>
+        <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${mod.summary}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1">
+          ${mod.flow.map((f,i) => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs flex items-start gap-2"><span class="font-mono font-bold text-stis">${i+1}.</span><span>${f}</span></div>`).join('')}
+        </div>
+      </div>`;
+    el.innerHTML = intro + `<div id="konsep-cards" class="space-y-6"></div>`;
+    const box = document.getElementById('konsep-cards');
+    if (mod.id === 'm1') buildM1Konsep(box);
+    else if (mod.id === 'm2') buildM2Konsep(box);
+    else if (mod.id === 'm3') buildM3Konsep(box);
+    else if (mod.id === 'm4') buildM4Konsep(box);
+    else if (mod.id === 'm5') buildM5Konsep(box);
+    else if (mod.id === 'm6') buildM6Konsep(box);
+    else buildM7Konsep(box);
+  }
+
+  function conceptCard(tag, title, explainHtml, labHtml) {
+    return `<div class="rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <div class="lg:col-span-5 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="text-[11px] font-mono font-bold text-stis">${tag}</div>
+        <h3 class="font-bold text-lg text-navy dark:text-white leading-snug">${title}</h3>
+        <div class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-2">${explainHtml}</div>
+      </div>
+      <div class="lg:col-span-7 p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-900/40">${labHtml}</div>
+    </div>`;
+  }
+
+  /* M1 Interactive Concepts */
+  function buildM1Konsep(box) {
+    box.innerHTML = [
+      conceptCard('KONSEP 1 · REPRODUCIBILITY', 'Reproducible (Quarto) vs Copy-Paste Manual',
+        `<p>Saat mengetik laporan manual di Word dari Excel, ketika ada 1 angka direvisi, kalimat laporan tidak sadar kalau datanya sudah berubah — terjadilah <strong>angka basi</strong>.</p><p>Di <strong>Quarto (.qmd)</strong>, kalimat laporan memanggil kode langsung (<code>mean(x)</code>). Coba geser pengeluaran rumah tangga ke-5 di samping!</p>`,
+        `<div class="space-y-4">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>Pengeluaran RT ke-5 (awal: Rp 3.950 rb)</span>
+            <span id="m1-v-lbl" class="font-mono text-stis">Rp 3.950 rb</span>
+          </div>
+          <input type="range" min="1000" max="12000" step="50" value="3950" oninput="updM1Repro(+this.value)" class="w-full accent-stis" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div id="m1-word" class="p-3.5 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 space-y-1">
+              <div class="flex justify-between font-bold"><span>Cara Manual (Word)</span><span id="m1-badge" class="text-tealok">Cocok</span></div>
+              <p class="text-slate-600 dark:text-slate-300">"Rata-rata pengeluaran adalah <strong>Rp 2.326 rb</strong> dan median Rp 2.010 rb."</p>
+            </div>
+            <div class="p-3.5 rounded-xl code-r space-y-1">
+              <div class="font-bold text-stis">Quarto Inline Code</div>
+              <p id="m1-qmd" class="text-slate-700 dark:text-slate-200"></p>
+            </div>
+          </div>
+        </div>`),
+      conceptCard('KONSEP 2 · PATH FILE', 'Relative Path vs Absolute Path',
+        `<p>Path absolut (<code>C:/Users/Rina/...</code>) menyebut nama pengguna dan sistem operasi tertentu. Begitu file dikirim ke teman atau dosen, skrip langsung gagal!</p><p>Klik skenario laptop di samping untuk melihat bedanya.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-2">
+            ${[['rina','Laptop Rina (Windows)'],['budi','Laptop Budi (macOS)'],['pindah','Folder Dipindah']].map(([k,l])=>`<button onclick="updM1Path('${k}')" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-darkcard font-semibold hover:border-stis">${l}</button>`).join('')}
+          </div>
+          <div id="m1-path-out" class="space-y-2"></div>
+        </div>`),
+      conceptCard('KONSEP 3 · RSTUDIO & RETICULATE', 'Peta 4 Panel RStudio & Jembatan R ↔ Python',
+        `<p>RStudio membagi ruang kerja jadi 4 panel agar kamu tidak bingung membedakan kode yang disimpan (Editor) dan uji coba cepat (Console).</p><p>Plus, R dan Python bisa saling meminjam variabel lewat paket <code>reticulate</code>.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            ${[['editor','Editor / Source'],['env','Environment'],['console','Console vs Terminal'],['files','Files / Plots / Help']].map(([k,l])=>`<button onclick="updM1Panel('${k}')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-darkcard font-semibold hover:border-stis text-left">${l}</button>`).join('')}
+          </div>
+          <div id="m1-panel-out" class="p-3 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700"></div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="updM1Bridge('r2py')" class="flex-1 py-1.5 rounded-lg bg-stis text-white font-semibold">Kirim R → Python</button>
+            <button onclick="updM1Bridge('py2r')" class="flex-1 py-1.5 rounded-lg bg-warnamber text-white font-semibold">Kirim Python → R</button>
+          </div>
+          <pre id="m1-bridge-out" class="p-3 rounded-xl code-r text-xs overflow-x-auto"></pre>
+        </div>`),
+      conceptCard('KONSEP 4 · SILENT BUG', 'Detektif as.numeric() & 3 Jenis Pesan',
+        `<p>Beda dengan <strong>Error</strong> yang langsung menghentikan kode, <strong>Silent Bug</strong> berjalan mulus tanpa pesan apa pun—padahal angkanya sudah rusak 1.000 kali lipat!</p><p>Coba ketik atau klik contoh angka di samping.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex gap-2">
+            <input id="m1-num-in" value="2.100" oninput="updM1Silent()" class="flex-1 px-3 py-2 rounded-lg font-mono border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" />
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${['1850','2.100','1720,5','tidak tahu'].map(v=>`<button onclick="document.getElementById('m1-num-in').value='${v}'; updM1Silent();" class="px-2.5 py-1 rounded-md bg-slate-200 dark:bg-slate-700 font-mono hover:bg-stis hover:text-white">"${v}"</button>`).join('')}
+          </div>
+          <div id="m1-silent-out" class="p-3.5 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700"></div>
+        </div>`)
+    ].join('');
+    updM1Repro(3950); updM1Path('rina'); updM1Panel('editor'); updM1Bridge('r2py'); updM1Silent();
+  }
+  function updM1Repro(v5) {
+    document.getElementById('m1-v-lbl').textContent = `Rp ${v5.toLocaleString('id-ID')} rb`;
+    const arr = [1850, 2100, 1720, 2010, v5].sort((a,b)=>a-b);
+    const mean = Math.round(arr.reduce((a,b)=>a+b,0)/5);
+    const med = arr[2];
+    const stale = mean !== 2326;
+    const badge = document.getElementById('m1-badge');
+    badge.textContent = stale ? 'ANGKA BASI!' : 'Cocok';
+    badge.className = stale ? 'text-errcoral font-extrabold' : 'text-tealok';
+    document.getElementById('m1-word').classList.toggle('border-errcoral', stale);
+    document.getElementById('m1-qmd').innerHTML = `"Rata-rata pengeluaran adalah <strong>Rp ${mean.toLocaleString('id-ID')} rb</strong> dan median Rp ${med.toLocaleString('id-ID')} rb."`;
+  }
+  function updM1Path(s) {
+    const absOk = s === 'rina';
+    document.getElementById('m1-path-out').innerHTML = `
+      <div class="p-3 rounded-xl border ${absOk?'border-tealok bg-teal-50/50 dark:bg-teal-950/20':'border-errcoral bg-red-50/60 dark:bg-red-950/20'}">
+        <div class="font-mono font-bold">C:/Users/Rina/data.csv</div>
+        <div class="mt-1">${absOk?'✓ Jalan karena kebetulan masih di laptop Rina.':'✗ ERROR: cannot open file (path tidak ditemukan di perangkat ini!).'}</div>
+      </div>
+      <div class="p-3 rounded-xl border border-tealok bg-teal-50/50 dark:bg-teal-950/20">
+        <div class="font-mono font-bold">data/data_survei.csv</div>
+        <div class="mt-1">✓ Tetap jalan mulus di semua komputer selama folder proyek utuh.</div>
+      </div>`;
+  }
+  function updM1Panel(k) {
+    const m = {
+      editor: '<strong>Editor / Source:</strong> Tempat menulis resep (.R / .qmd) yang disimpan permanen agar bisa di-Render ulang.',
+      env: '<strong>Environment:</strong> Papan sementara berisi variabel yang sudah tercipta di sesi aktif (tidak otomatis terbaca saat Render!).',
+      console: '<strong>Console vs Terminal:</strong> Console menjalankan perintah R; Terminal menjalankan perintah sistem operasi (Git/Python).',
+      files: '<strong>Files / Plots / Help:</strong> Menjelajah folder proyek, melihat grafik, dan membuka dokumentasi fungsi.'
+    };
+    document.getElementById('m1-panel-out').innerHTML = m[k];
+  }
+  function updM1Bridge(dir) {
+    document.getElementById('m1-bridge-out').textContent = dir === 'r2py'
+      ? '# Di chunk Python:\nrata_py = r.rata_r  # Mengambil objek rata_r milik R'
+      : '# Di chunk R:\nhasil_r <- py$rata_py  # Mengambil objek rata_py milik Python';
+  }
+  function updM1Silent() {
+    const raw = document.getElementById('m1-num-in').value.trim();
+    const out = document.getElementById('m1-silent-out');
+    if (/^\d+$/.test(raw)) out.innerHTML = `<div class="text-tealok font-bold">AMAN → ${Number(raw)}</div><p class="mt-1">Angka murni tanpa pemisah lokal, terbaca persis benar.</p>`;
+    else if (/^\d+\.\d+$/.test(raw)) out.innerHTML = `<div class="text-errcoral font-bold">SILENT BUG! → ${Number(raw)} (tanpa Warning/Error!)</div><p class="mt-1">Titik dianggap desimal oleh R. "${esc(raw)}" meleset diam-diam menjadi <strong>${Number(raw)}</strong>!</p>`;
+    else out.innerHTML = `<div class="text-warnamber font-bold">WARNING → NA (NAs introduced by coercion)</div><p class="mt-1">R tidak mengenali koma/huruf sebagai angka sehingga mengubahnya menjadi <code>NA</code>.</p>`;
+  }
+
+  /* M2 Interactive Concepts */
+  function buildM2Konsep(box) {
+    box.innerHTML = [
+      conceptCard('KONSEP 1 · COERCION', 'Tangga Coercion Otomatis c(...)',
+        `<p>Satu vektor atomik di R hanya boleh punya 1 tipe. Jika dicampur, R otomatis menaikkan tipe ke tingkat terumum: <code>logical → integer → double → character</code>.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="grid grid-cols-3 gap-2">
+            ${[0,1,2].map(i=>`<select id="m2-c${i}" onchange="updM2Coer()" class="p-2 rounded-lg font-mono border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900">
+              <option value="TRUE" ${i===0?'selected':''}>TRUE</option>
+              <option value="3L" ${i===1?'selected':''}>3L</option>
+              <option value="2.5" ${i===2?'selected':''}>2.5</option>
+              <option value='"Teks"'>"Teks"</option>
+            </select>`).join('')}
+          </div>
+          <div id="m2-coer-out" class="p-3.5 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700"></div>
+        </div>`),
+      conceptCard('KONSEP 2 · INDEKS', 'Visual Indexer: R (1-based) vs Python (0-based)',
+        `<p>Perbedaan paling sering bikin salah saat pindah bahasa: di R indeks negatif <strong>membuang</strong> elemen, sedangkan di Python indeks negatif <strong>mengambil dari belakang</strong>.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-1.5">
+            ${[['1','[1]'],['2:4','[2:4]'],['-1','[-1]'],['gt40','[> 40]']].map(([k,l])=>`<button onclick="updM2Idx('${k}')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-slate-300 dark:border-slate-600 font-mono font-semibold hover:border-stis">${l}</button>`).join('')}
+          </div>
+          <div id="m2-idx-out" class="space-y-2.5"></div>
+        </div>`),
+      conceptCard('KONSEP 3 · NILAI HILANG', 'Lab NA (R) vs NaN (pandas)',
+        `<p>Data mini: <code>[10, 20, NA, 30, 40]</code>. R selalu mengembalikan <code>NA</code> jika ada data hilang kecuali diminta <code>na.rm = TRUE</code>, sedangkan pandas otomatis melewatinya.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-3">
+            <label class="flex items-center gap-1.5 font-semibold"><input id="m2-narm" type="checkbox" checked onchange="updM2Na()" class="accent-stis"/> R: na.rm = TRUE</label>
+            <label class="flex items-center gap-1.5 font-semibold"><input id="m2-skipna" type="checkbox" checked onchange="updM2Na()" class="accent-warnamber"/> pandas: skipna = True</label>
+          </div>
+          <div id="m2-na-out" class="grid grid-cols-2 gap-2 font-mono"></div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="document.getElementById('m2-eq-out').innerHTML='<code>x == NA</code> → <strong>NA NA NA NA NA</strong> (salah! Tidak bisa dipakai menghitung NA)'" class="flex-1 py-1.5 rounded-lg border border-errcoral text-errcoral font-semibold">Uji x == NA</button>
+            <button onclick="document.getElementById('m2-eq-out').innerHTML='<code>is.na(x)</code> → <strong>FALSE FALSE TRUE FALSE FALSE</strong> (benar! Jumlah NA = 1)'" class="flex-1 py-1.5 rounded-lg border border-tealok text-tealok font-semibold">Uji is.na(x)</button>
+          </div>
+          <div id="m2-eq-out" class="p-2.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700"></div>
+        </div>`),
+      conceptCard('KONSEP 4 · IMPOR CSV', 'Parser CSV Format Indonesia',
+        `<p>Teks mentah: <code>kode;wilayah;pengeluaran</code> dengan koma desimal dan tanda <code>-</code> untuk data kosong. Bandingkan hasil tiap parser!</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="updM2Csv('bad')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-errcoral text-errcoral font-semibold">read_csv() biasa</button>
+            <button onclick="updM2Csv('r')" class="px-3 py-1.5 rounded-lg bg-stis text-white font-semibold">read_csv2(..., na="-")</button>
+            <button onclick="updM2Csv('py')" class="px-3 py-1.5 rounded-lg bg-warnamber text-white font-semibold">pd.read_csv(sep=";", decimal=",")</button>
+          </div>
+          <div id="m2-csv-out" class="overflow-x-auto bg-white dark:bg-darkcard rounded-xl border border-slate-200 dark:border-slate-700 p-3"></div>
+        </div>`)
+    ].join('');
+    updM2Coer(); updM2Idx('-1'); updM2Na(); updM2Csv('r');
+  }
+  function updM2Coer() {
+    const vals = [0,1,2].map(i => document.getElementById(`m2-c${i}`).value);
+    const rank = v => v === 'TRUE' ? 1 : v === '3L' ? 2 : v === '2.5' ? 3 : 4;
+    const names = {1:'logical',2:'integer',3:'double',4:'character'};
+    const maxR = Math.max(...vals.map(rank));
+    const conv = vals.map(v => maxR===4 ? `"${v.replace(/"/g,'').replace('L','')}"` : maxR===3 ? (v==='TRUE'?'1.0':v==='3L'?'3.0':v) : maxR===2 ? (v==='TRUE'?'1L':v) : v);
+    document.getElementById('m2-coer-out').innerHTML = `
+      <div class="flex flex-wrap gap-1.5 mb-2">${[1,2,3,4].map(r=>`<span class="px-2 py-0.5 rounded font-mono ${r===maxR?'bg-stis text-white font-bold':'bg-slate-100 dark:bg-slate-800 text-slate-400'}">${names[r]}</span>`).join('<span>→</span>')}</div>
+      <div class="font-mono">Hasil: <strong>c(${conv.join(', ')})</strong> · tipe: <strong class="text-stis">${names[maxR]}</strong></div>`;
+  }
+  function updM2Idx(expr) {
+    const arr = [31, 38, 43, 30, 30];
+    const rSel = expr==='1'?[0]:expr==='2:4'?[1,2,3]:expr==='-1'?[1,2,3,4]:[2];
+    const pSel = expr==='1'?[1]:expr==='2:4'?[2,3]:expr==='-1'?[4]:[2];
+    const row = (lbl, sel, col) => `<div><div class="font-semibold mb-1">${lbl}</div><div class="flex gap-1.5">${arr.map((v,i)=>`<div class="w-11 py-2 text-center font-mono rounded-lg border ${sel.includes(i)?col:'bg-white dark:bg-darkcard border-slate-200 dark:border-slate-700 opacity-40'}">${v}</div>`).join('')}</div></div>`;
+    document.getElementById('m2-idx-out').innerHTML = row(`R: x[${expr==='gt40'?'x>40':expr}]`, rSel, 'bg-stis text-white border-stis font-bold') + row(`Python: x[${expr==='gt40'?'x>40':expr}]`, pSel, 'bg-warnamber text-white border-warnamber font-bold');
+  }
+  function updM2Na() {
+    const narm = document.getElementById('m2-narm').checked;
+    const skip = document.getElementById('m2-skipna').checked;
+    document.getElementById('m2-na-out').innerHTML = `
+      <div class="p-3 rounded-xl code-r">R mean(): <strong>${narm?'25':'NA'}</strong></div>
+      <div class="p-3 rounded-xl code-py">pandas .mean(): <strong>${skip?'25.0':'NaN'}</strong></div>`;
+  }
+  function updM2Csv(mode) {
+    const el = document.getElementById('m2-csv-out');
+    if (mode === 'bad') el.innerHTML = `<div class="text-errcoral font-bold mb-1">✗ Rusak! Semua kolom menyatu jadi 1 kolom teks.</div><div class="font-mono">RT01;Kota;1210,7<br>RT02;Desa;-</div>`;
+    else el.innerHTML = `<div class="text-tealok font-bold mb-1">✓ Bersih (${mode==='r'?'read_csv2':'pandas'})</div><table class="w-full text-left font-mono"><thead><tr class="border-b dark:border-slate-700"><th>kode (chr)</th><th>wilayah (chr)</th><th>pengeluaran (dbl)</th></tr></thead><tbody><tr><td>RT01</td><td>Kota</td><td>1210.7</td></tr><tr><td>RT02</td><td>Desa</td><td class="text-warnamber">${mode==='r'?'NA':'NaN'}</td></tr><tr><td>RT03</td><td>Kota</td><td>2050.0</td></tr></tbody></table>`;
+  }
+
+  /* M3 Interactive Concepts */
+  let m3W = { i: 0, found: 0 };
+  function buildM3Konsep(box) {
+    box.innerHTML = [
+      conceptCard('KONSEP 1 · VEKTORISASI', 'Uji if() vs ifelse()',
+        `<p><code>if()</code> hanya bisa membaca 1 nilai logis. Saat diberi vektor (3 rumah tangga sekaligus), R langsung menolak dengan error.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex gap-2">
+            <button onclick="updM3If(1)" class="flex-1 py-2 rounded-lg bg-white dark:bg-darkcard border border-slate-300 dark:border-slate-600 font-semibold hover:border-stis">1 RT (umur = 62)</button>
+            <button onclick="updM3If(3)" class="flex-1 py-2 rounded-lg bg-white dark:bg-darkcard border border-slate-300 dark:border-slate-600 font-semibold hover:border-stis">3 RT (c(25, 62, 40))</button>
+          </div>
+          <div id="m3-if-out" class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono"></div>
+        </div>`),
+      conceptCard('KONSEP 2 · WHILE LOOP', 'Pelacak Step-by-Step while (Cari Lansia ≥ 60)',
+        `<p>Data umur: <code>[31, 64, 42, 60, 28, 39]</code> (hanya 2 lansia!). Coba set target = 3 dan matikan pengaman batas baris untuk melihat langsung kenapa loop bisa error <code>NA</code>!</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="font-semibold">Target lansia: <span id="m3-t-lbl" class="font-mono text-stis">3</span> <input id="m3-target" type="range" min="1" max="4" value="3" oninput="document.getElementById('m3-t-lbl').textContent=this.value; resetM3While();" class="w-24 accent-stis align-middle"/></label>
+            <label class="flex items-center gap-1 font-semibold"><input id="m3-guard" type="checkbox" checked onchange="resetM3While()" class="accent-tealok"/> Batas i ≤ 6</label>
+          </div>
+          <div id="m3-while-vis" class="flex gap-1.5 font-mono"></div>
+          <div class="flex gap-2">
+            <button onclick="stepM3While()" class="px-3 py-1.5 rounded-lg bg-stis text-white font-semibold">Langkah →</button>
+            <button onclick="resetM3While()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold">Reset</button>
+          </div>
+          <div id="m3-while-msg" class="p-2.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700"></div>
+        </div>`),
+      conceptCard('KONSEP 3 · VALIDASI FUNGSI', 'Lab kv(x) & Pengaman tryCatch()',
+        `<p>Fungsi yang sehat menolak input aneh secara rapi. Dengan <code>tryCatch()</code>, kode tetap lanjut walaupun satu kelompok data bermasalah.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-2">
+            <select id="m3-kv-in" onchange="updM3Kv()" class="p-2 rounded-lg font-mono border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900">
+              <option value="ok">[100, 120, 140]</option>
+              <option value="na">[100, NA, 140]</option>
+              <option value="str">["Kota", "Desa"]</option>
+            </select>
+            <label class="flex items-center gap-1 font-semibold"><input id="m3-kv-narm" type="checkbox" checked onchange="updM3Kv()" class="accent-stis"/> na.rm = TRUE</label>
+            <label class="flex items-center gap-1 font-semibold"><input id="m3-kv-tc" type="checkbox" checked onchange="updM3Kv()" class="accent-tealok"/> tryCatch() ON</label>
+          </div>
+          <div id="m3-kv-out" class="p-3 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 font-mono"></div>
+        </div>`),
+      conceptCard('KONSEP 4 · SIMULASI & FPC', 'Lab set.seed() & Standard Error (FPC)',
+        `<p>Seed yang sama selalu memberi sampel identik. Saat ukuran sampel <code>n</code> makin mendekati populasi <code>N</code>, galat baku (SE) menyusut lebih cepat berkat <strong>FPC</strong> $\\sqrt{1 - n/N}$.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="grid grid-cols-3 gap-2">
+            <label class="font-semibold">Seed <input id="m3-seed" type="number" value="2026" class="w-full mt-1 p-1.5 rounded border dark:bg-slate-900 font-mono"/></label>
+            <label class="font-semibold">n: <span id="m3-n-lbl">30</span><input id="m3-n" type="range" min="5" max="100" value="30" oninput="document.getElementById('m3-n-lbl').textContent=this.value; updM3Fpc();" class="w-full accent-stis mt-1"/></label>
+            <label class="font-semibold">N: <span id="m3-N-lbl">150</span><input id="m3-N" type="range" min="100" max="500" step="10" value="150" oninput="document.getElementById('m3-N-lbl').textContent=this.value; updM3Fpc();" class="w-full accent-tealok mt-1"/></label>
+          </div>
+          <div id="m3-fpc-out" class="p-3 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 space-y-2"></div>
+        </div>`)
+    ].join('');
+    updM3If(3); resetM3While(); updM3Kv(); updM3Fpc();
+  }
+  function updM3If(k) {
+    document.getElementById('m3-if-out').innerHTML = k === 1
+      ? `<div class="p-3 rounded-xl code-r"><div class="text-tealok font-bold">if(): "Lansia"</div></div><div class="p-3 rounded-xl code-r"><div class="text-tealok font-bold">ifelse(): "Lansia"</div></div>`
+      : `<div class="p-3 rounded-xl border border-errcoral bg-red-50 dark:bg-red-950/20 text-errcoral font-bold">if(): ERROR! the condition has length > 1</div><div class="p-3 rounded-xl border border-tealok bg-teal-50 dark:bg-teal-950/20 text-tealok font-bold">ifelse(): "Bukan" "Lansia" "Bukan"</div>`;
+  }
+  function resetM3While() { m3W = { i: 0, found: 0 }; drawM3While('Siap melangkah. Klik "Langkah →".'); }
+  function stepM3While() {
+    const arr = [31, 64, 42, 60, 28, 39];
+    const target = +document.getElementById('m3-target').value;
+    const guard = document.getElementById('m3-guard').checked;
+    if (m3W.found >= target) return drawM3While(`✓ Target ${target} lansia tercapai di indeks i=${m3W.i}.`);
+    m3W.i++;
+    if (m3W.i > arr.length) {
+      if (guard) return drawM3While(`✓ Berhenti aman berkat pengaman (i ≤ 6). Ditemukan ${m3W.found} lansia.`);
+      return drawM3While(`✗ ERROR! arr[${m3W.i}] adalah NA → kondisi if(NA >= 60) gagal!`, true);
+    }
+    if (arr[m3W.i-1] >= 60) m3W.found++;
+    drawM3While(`i = ${m3W.i} (umur ${arr[m3W.i-1]}) → ditemukan = ${m3W.found}`);
+  }
+  function drawM3While(msg, isErr=false) {
+    const arr = [31, 64, 42, 60, 28, 39];
+    document.getElementById('m3-while-vis').innerHTML = arr.map((v,idx) => {
+      const cur = (idx+1) === m3W.i;
+      const isL = v >= 60;
+      return `<div class="flex-1 py-2 text-center rounded-lg border ${cur?'bg-stis text-white border-stis font-bold':isL?'bg-teal-50 dark:bg-teal-950/30 border-tealok':'bg-white dark:bg-darkcard border-slate-200 dark:border-slate-700'}">${v}</div>`;
+    }).join('');
+    document.getElementById('m3-while-msg').innerHTML = `<span class="${isErr?'text-errcoral font-bold':''}">${msg}</span>`;
+  }
+  function updM3Kv() {
+    const v = document.getElementById('m3-kv-in').value;
+    const narm = document.getElementById('m3-kv-narm').checked;
+    const tc = document.getElementById('m3-kv-tc').checked;
+    const el = document.getElementById('m3-kv-out');
+    if (v === 'ok') el.innerHTML = `<span class="text-tealok font-bold">kv = 16.67%</span>`;
+    else if (v === 'na') el.innerHTML = narm ? `<span class="text-tealok font-bold">kv = 23.57%</span> (NA dilewati)` : `<span class="text-warnamber font-bold">NA</span> (karena na.rm = FALSE)`;
+    else el.innerHTML = tc ? `<span class="text-warnamber font-bold">NA</span> (selamat ditangkap tryCatch: "Input harus numerik")` : `<span class="text-errcoral font-bold">STOP ERROR!</span> Eksekusi seluruh skrip berhenti.`;
+  }
+  function updM3Fpc() {
+    const n = +document.getElementById('m3-n').value;
+    const N = Math.max(n+1, +document.getElementById('m3-N').value);
+    const fpc = Math.sqrt((N-n)/(N-1));
+    const se0 = 100 / Math.sqrt(n);
+    const se1 = se0 * fpc;
+    const maxW = 100 / Math.sqrt(5);
+    document.getElementById('m3-fpc-out').innerHTML = `
+      <div class="flex justify-between font-mono text-[11px]"><span>Tanpa FPC: <strong>${se0.toFixed(2)}</strong></span><span>Dengan FPC (×${fpc.toFixed(3)}): <strong class="text-tealok">${se1.toFixed(2)}</strong></span></div>
+      <div class="space-y-1.5">
+        <div class="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-slate-400 transition-all" style="width:${(se0/maxW)*100}%"></div></div>
+        <div class="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-tealok transition-all" style="width:${(se1/maxW)*100}%"></div></div>
+      </div>`;
+  }
+
+  /* M4 Interactive Concepts */
+  function buildM4Konsep(box) {
+    box.innerHTML = [
+      conceptCard('KONSEP 1 · PIPE |>', 'Stepper Pipe |> Live',
+        `<p>Klik tiap tahap pipeline di samping untuk melihat bagaimana tabel 6 rumah tangga berubah dari mentah hingga ringkasan per wilayah.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${[1,2,3,4].map(s=>`<button onclick="updM4Pipe(${s})" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-slate-300 dark:border-slate-600 font-semibold hover:border-stis">${s}. ${['mutate','filter','summarise','arrange'][s-1]}</button>`).join('')}
+            <label class="ml-auto flex items-center gap-1 font-semibold"><input id="m4-drop" type="checkbox" checked onchange="updM4Pipe(window._m4s||1)" class="accent-stis"/> !is.na()</label>
+          </div>
+          <div id="m4-pipe-out" class="p-3 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 font-mono overflow-x-auto"></div>
+        </div>`),
+      conceptCard('KONSEP 2 · 6 JENIS JOIN', 'Explorer Join & Bahaya Many-to-Many',
+        `<p>Tabel X punya kunci <code>A, B, C</code>; Tabel Y punya <code>A, B, D</code>. Aktifkan kunci <code>B</code> ganda di Y untuk melihat jumlah baris langsung berlipat!</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-1.5">
+            ${['left','right','inner','full','semi','anti'].map(j=>`<button onclick="updM4Join('${j}')" class="px-2.5 py-1 rounded-lg bg-stis text-white font-semibold">${j}_join</button>`).join('')}
+          </div>
+          <label class="flex items-center gap-1.5 font-semibold text-errcoral"><input id="m4-dup" type="checkbox" onchange="updM4Join(window._m4j||'left')" class="accent-errcoral"/> Buat kunci B ganda di tabel Y</label>
+          <div id="m4-join-out" class="p-3 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 font-mono"></div>
+        </div>`),
+      conceptCard('KONSEP 3 · PIVOT', 'Toggle Pivot Longer ↔ Wider',
+        `<p>Format <strong>Wider</strong> enak dibaca mata manusia. Format <strong>Longer (Tidy)</strong> wajib untuk digambar dengan <code>ggplot2</code> atau dihitung selisih per tahun.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex gap-2">
+            <button onclick="updM4Pivot('wide')" class="flex-1 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-darkcard font-semibold">Wider (Lebar)</button>
+            <button onclick="updM4Pivot('long')" class="flex-1 py-1.5 rounded-lg bg-stis text-white font-semibold">Longer (Tidy)</button>
+          </div>
+          <div id="m4-piv-out" class="p-3 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 font-mono overflow-x-auto"></div>
+        </div>`),
+      conceptCard('KONSEP 4 · KONKORDANSI', 'Lab Pemekaran Wilayah (Jangan Rata-ratakan %!)',
+        `<p>Tahun 2021: Induk (1.000 jiwa, 100 miskin = <strong>10%</strong>). Tahun 2023 pecah jadi Induk (600 jiwa, 50 miskin = 8,3%) &amp; Baru (400 jiwa, 70 miskin = 17,5%).</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="updM4Konk('no')" class="px-3 py-1.5 rounded-lg border border-errcoral text-errcoral font-semibold">Tanpa Konkordansi</button>
+            <button onclick="updM4Konk('avg')" class="px-3 py-1.5 rounded-lg border border-warnamber text-warnamber font-semibold">Rata-rata % (Salah)</button>
+            <button onclick="updM4Konk('ok')" class="px-3 py-1.5 rounded-lg bg-tealok text-white font-semibold">Pakai Konkordansi</button>
+          </div>
+          <div id="m4-konk-out" class="p-3.5 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700"></div>
+        </div>`)
+    ].join('');
+    updM4Pipe(1); updM4Join('left'); updM4Pivot('wide'); updM4Konk('ok');
+  }
+  function updM4Pipe(s) {
+    window._m4s = s;
+    const drop = document.getElementById('m4-drop').checked;
+    const m = {
+      1: 'mutate(per_kapita = peng / art) → 6 baris (1 baris NA)',
+      2: `filter(${drop?'!is.na(peng)':''}) → ${drop?'5 baris bersih':'6 baris (NA masih ikut!)'}`,
+      3: `group_by(wil) |> summarise(rata = mean(peng)) → Kota: ${drop?'2550':'NA'}, Desa: 1450`,
+      4: `arrange(desc(rata)) → Urut tertinggi: Kota (${drop?'2550':'NA'}), Desa (1450)`
+    };
+    document.getElementById('m4-pipe-out').textContent = m[s];
+  }
+  function updM4Join(j) {
+    window._m4j = j;
+    const dup = document.getElementById('m4-dup').checked;
+    const map = {
+      left: dup ? 'A, B(1), B(2), C → 4 baris (⚠ many-to-many!)' : 'A, B, C → 3 baris',
+      right: dup ? 'A, B(1), B(2), D → 4 baris (⚠ many-to-many!)' : 'A, B, D → 3 baris',
+      inner: dup ? 'A, B(1), B(2) → 3 baris (⚠ B terduplikasi!)' : 'A, B → 2 baris',
+      full: dup ? 'A, B(1), B(2), C, D → 5 baris' : 'A, B, C, D → 4 baris',
+      semi: 'A, B → 2 baris (hanya filter keberadaan di Y, tidak pernah duplikasi)',
+      anti: 'C → 1 baris (hanya baris X yang tak punya pasangan di Y)'
+    };
+    document.getElementById('m4-join-out').innerHTML = `<strong>${j}_join(X, Y)</strong><br>${map[j]}`;
+  }
+  function updM4Pivot(mode) {
+    document.getElementById('m4-piv-out').innerHTML = mode === 'wide'
+      ? `kab | 2022 | 2023<br>Merapi | 72.1 | 72.8<br>Lawu | 70.4 | 71.0`
+      : `kab | tahun | ipm<br>Merapi | 2022 | 72.1<br>Merapi | 2023 | 72.8<br>Lawu | 2022 | 70.4<br>Lawu | 2023 | 71.0`;
+  }
+  function updM4Konk(mode) {
+    const out = document.getElementById('m4-konk-out');
+    if (mode === 'no') out.innerHTML = `<div class="text-errcoral font-bold">Kemiskinan 2023: 8,3% (Turun palsu!)</div><p class="mt-1">Wilayah Baru (17,5%) menghilang dari perbandingan Induk.</p>`;
+    else if (mode === 'avg') out.innerHTML = `<div class="text-warnamber font-bold">Rata-rata biasa: (8,3% + 17,5%) / 2 = 12,9% (Salah!)</div><p class="mt-1">Memberi bobot sama pada 600 jiwa dan 400 jiwa.</p>`;
+    else out.innerHTML = `<div class="text-tealok font-bold">Konkordansi benar: (50 + 70) / (600 + 400) = 12,0%</div><p class="mt-1">Pembilang dan penyebut dijumlahkan dulu baru dibagi!</p>`;
+  }
+
+  /* M5 Interactive Concepts */
+  function buildM5Konsep(box) {
+    box.innerHTML = [
+      conceptCard('KONSEP 1 · MASKING EFFECT', 'Lab Kemencengan & Efek Masking Pencilan',
+        `<p>Data 9 rumah tangga: <code>[10, 12, 14, 15, 16, 17, 18, 19, X]</code>. Geser nilai <code>X</code> ke kanan dan lihat kapan <code>|z| &gt; 3</code> gagal menangkap pencilan sementara pagar <code>1.5×IQR</code> selalu berhasil!</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <label class="font-semibold">Nilai X: <span id="m5-x-lbl" class="font-mono text-stis">90</span></label>
+            <label class="flex items-center gap-1 font-semibold"><input id="m5-log" type="checkbox" onchange="updM5Mask()" class="accent-tealok"/> Skala log(x)</label>
+          </div>
+          <input id="m5-x" type="range" min="20" max="150" value="90" oninput="updM5Mask()" class="w-full accent-stis" />
+          <svg id="m5-strip" viewBox="0 0 420 75" class="w-full bg-white dark:bg-darkcard rounded-xl border border-slate-200 dark:border-slate-700"></svg>
+          <div id="m5-mask-out" class="grid grid-cols-2 gap-2 font-mono"></div>
+        </div>`),
+      conceptCard('KONSEP 2 · d / p / q', 'Lab Kurva Sebaran Normal & Binomial',
+        `<p>Pahami arti prefiks R: <code>d</code> (tinggi titik), <code>p</code> (luas peluang kiri/kanan), dan <code>q</code> (cari batas dari peluang).</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-2">
+            <select id="m5-dist" onchange="updM5Dist()" class="p-1.5 rounded-lg border dark:bg-slate-900 font-semibold"><option value="norm">Normal Baku (0, 1)</option><option value="binom">Binomial (n=10, p=0.6)</option></select>
+            <select id="m5-mode" onchange="updM5Dist()" class="p-1.5 rounded-lg border dark:bg-slate-900 font-semibold"><option value="pleft">p: Ekor Kiri P(X ≤ k)</option><option value="pright">p: Ekor Kanan P(X ≥ k)</option><option value="d">d: Titik P(X = k)</option></select>
+          </div>
+          <label class="block font-semibold">Nilai k: <span id="m5-k-lbl" class="font-mono text-stis">8</span> <input id="m5-k" type="range" min="0" max="10" value="8" oninput="updM5Dist()" class="w-full accent-stis"/></label>
+          <div id="m5-dist-out" class="p-3 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 space-y-2"></div>
+        </div>`),
+      conceptCard('KONSEP 3 · DALIL LIMIT PUSAT', 'Simulator Dalil Limit Pusat (Live Canvas)',
+        `<p>Lihat bukti nyatanya: histogram <strong>data asli</strong> di atas tetap menceng kanan, tetapi histogram <strong>1.000 rata-rata sampel</strong> di bawah berubah makin simetris saat <code>n</code> membesar!</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="m5-pop" onchange="updM5Clt()" class="p-1.5 rounded-lg border dark:bg-slate-900 font-semibold"><option value="skew">Sangat Menceng</option><option value="unif">Seragam</option></select>
+            <label class="font-semibold flex-1">n: <span id="m5-cn-lbl" class="font-mono text-tealok">30</span> <input id="m5-cn" type="range" min="1" max="80" value="30" oninput="document.getElementById('m5-cn-lbl').textContent=this.value" class="w-32 accent-tealok align-middle"/></label>
+            <button onclick="updM5Clt()" class="px-3 py-1.5 rounded-lg bg-tealok text-white font-semibold">Tarik 1.000 Sampel</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><div class="text-[11px] font-semibold mb-1">Data Asli (Tetap)</div><canvas id="m5-c1" width="220" height="100" class="w-full bg-white dark:bg-darkcard rounded-lg border border-slate-200 dark:border-slate-700"></canvas></div>
+            <div><div class="text-[11px] font-semibold mb-1 text-tealok">1.000 Rata-rata Sampel</div><canvas id="m5-c2" width="220" height="100" class="w-full bg-white dark:bg-darkcard rounded-lg border border-slate-200 dark:border-slate-700"></canvas></div>
+          </div>
+        </div>`)
+    ].join('');
+    updM5Mask(); updM5Dist(); updM5Clt();
+  }
+  function updM5Mask() {
+    const rawX = +document.getElementById('m5-x').value;
+    document.getElementById('m5-x-lbl').textContent = rawX;
+    const useLog = document.getElementById('m5-log').checked;
+    const base = [10,12,14,15,16,17,18,19,rawX];
+    const arr = useLog ? base.map(Math.log) : base;
+    const mean = arr.reduce((a,b)=>a+b,0)/arr.length;
+    const sd = Math.sqrt(arr.reduce((a,b)=>a+(b-mean)**2,0)/(arr.length-1));
+    const q1 = arr[2], q3 = arr[6], fence = q3 + 1.5*(q3-q1);
+    const zX = (arr[8]-mean)/sd;
+    const min = Math.min(...arr), max = Math.max(...arr);
+    const sx = v => 20 + ((v-min)/(max-min||1))*380;
+    document.getElementById('m5-strip').innerHTML = `
+      <line x1="20" y1="42" x2="400" y2="42" stroke="#cbd5e1" stroke-width="2"/>
+      ${arr.map((v,i)=>`<circle cx="${sx(v)}" cy="42" r="${i===8?6:4}" fill="${i===8?'#DC2626':'#1D63B8'}"/>`).join('')}
+      <line x1="${sx(mean)}" y1="15" x2="${sx(mean)}" y2="62" stroke="#D97706" stroke-width="2" stroke-dasharray="3"/>
+      <text x="${sx(mean)}" y="12" font-size="9" text-anchor="middle" fill="#D97706">Mean</text>
+      ${fence <= max ? `<line x1="${sx(fence)}" y1="15" x2="${sx(fence)}" y2="62" stroke="#0D9488" stroke-width="2"/><text x="${sx(fence)}" y="71" font-size="9" text-anchor="middle" fill="#0D9488">1.5×IQR</text>` : ''}`;
+    document.getElementById('m5-mask-out').innerHTML = `
+      <div class="p-2.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700">1.5×IQR: <strong class="${arr[8]>fence?'text-tealok':'text-slate-500'}">${arr[8]>fence?'✓ Tertangkap':'Tidak'}</strong></div>
+      <div class="p-2.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700">|z|=${zX.toFixed(2)}: <strong class="${Math.abs(zX)>3?'text-tealok':'text-errcoral'}">${Math.abs(zX)>3?'✓ Tertangkap':'✗ MASKING!'}</strong></div>`;
+  }
+  function updM5Dist() {
+    const dist = document.getElementById('m5-dist').value;
+    const mode = document.getElementById('m5-mode').value;
+    const k = +document.getElementById('m5-k').value;
+    document.getElementById('m5-k-lbl').textContent = dist==='norm' ? ((k-5)*0.6).toFixed(1) : k;
+    const el = document.getElementById('m5-dist-out');
+    if (dist === 'binom' && mode === 'pright') {
+      el.innerHTML = `<div class="p-2 rounded bg-amber-50 dark:bg-amber-950/30 border border-amber-300 text-amber-800 dark:text-amber-200 font-semibold">⚠ Gunakan k−1 = ${Math.max(0,k-1)} pada lower.tail = FALSE!</div>
+      <pre class="code-r p-2 rounded text-[11px]">pbinom(${Math.max(0,k-1)}, 10, 0.6, lower.tail = FALSE)</pre>
+      <pre class="code-py p-2 rounded text-[11px]">scipy.stats.binom.sf(${Math.max(0,k-1)}, 10, 0.6)</pre>`;
+    } else if (dist === 'binom') {
+      const fn = mode==='d'?'dbinom':'pbinom';
+      el.innerHTML = `<pre class="code-r p-2 rounded text-[11px]">${fn}(${k}, 10, 0.6)</pre><pre class="code-py p-2 rounded text-[11px]">scipy.stats.binom.${mode==='d'?'pmf':'cdf'}(${k}, 10, 0.6)</pre>`;
+    } else {
+      const z = ((k-5)*0.6).toFixed(1);
+      el.innerHTML = `<pre class="code-r p-2 rounded text-[11px]">${mode==='d'?'dnorm':'pnorm'}(${z}${mode==='pright'?', lower.tail = FALSE':''})</pre>`;
+    }
+  }
+  function drawMiniHist(id, vals, col) {
+    const c = document.getElementById(id); if (!c) return;
+    const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+    const min = Math.min(...vals), max = Math.max(...vals), bins = 16, cnt = Array(bins).fill(0);
+    vals.forEach(v => cnt[Math.min(bins-1, Math.floor(((v-min)/(max-min+1e-6))*bins))]++);
+    const mx = Math.max(...cnt), bw = (c.width-16)/bins;
+    cnt.forEach((n,i) => { const h=(n/mx)*(c.height-16); ctx.fillStyle=col; ctx.fillRect(8+i*bw+1, c.height-8-h, bw-2, h); });
+  }
+  function updM5Clt() {
+    const popType = document.getElementById('m5-pop').value;
+    const n = +document.getElementById('m5-cn').value;
+    const pop = Array.from({length:600}, (_,i) => popType==='skew' ? Math.pow(Math.random(), 0.25)*-1+1.5 : Math.random());
+    const means = Array.from({length:1000}, () => { let s=0; for(let i=0;i<n;i++) s+=pop[Math.floor(Math.random()*pop.length)]; return s/n; });
+    drawMiniHist('m5-c1', pop, '#64748B');
+    drawMiniHist('m5-c2', means, '#0D9488');
+  }
+
+  /* M6 Interactive Concepts */
+  function buildM6Konsep(box) {
+    box.innerHTML = [
+      conceptCard('KONSEP 1 · AES() TRAP', 'Builder ggplot2 Lapis demi Lapis',
+        `<p>Coba pilih <code>colour = "blue" di DALAM aes()</code> untuk melihat langsung jebakan paling terkenal di ggplot2: titik berubah jadi merah/salmon dengan legenda bertuliskan "blue"!</p>`,
+        `<div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-2">
+            <select id="m6-col" onchange="updM6Plot()" class="p-1.5 rounded-lg border dark:bg-slate-900 font-semibold">
+              <option value="none">Tanpa warna</option>
+              <option value="trap">colour="blue" DI DALAM aes() (SALAH!)</option>
+              <option value="out">colour="blue" DI LUAR aes() (BENAR)</option>
+              <option value="map" selected>aes(colour = wilayah)</option>
+            </select>
+            <label class="flex items-center gap-1 font-semibold"><input id="m6-lm" type="checkbox" onchange="updM6Plot()" class="accent-stis"/> + geom_smooth()</label>
+          </div>
+          <svg id="m6-svg" viewBox="0 0 360 170" class="w-full bg-white dark:bg-darkcard rounded-xl border border-slate-200 dark:border-slate-700"></svg>
+          <pre id="m6-code" class="code-r p-3 rounded-xl text-[11px] overflow-x-auto"></pre>
+        </div>`),
+      conceptCard('KONSEP 2 · KEJUJURAN VISUAL', 'Detektor Sumbu Y Diagram Batang',
+        `<p>Data asli: Barat <code>8,0%</code>, Tengah <code>9,8%</code>, Timur <code>10,2%</code> (rasio asli <code>1,28×</code>). Geser batas bawah sumbu Y ke atas dan lihat matamu ditipu!</p>`,
+        `<div class="space-y-3 text-xs">
+          <label class="block font-semibold">Mulai Sumbu Y dari: <span id="m6-y-lbl" class="font-mono text-errcoral">0.0</span>% <input id="m6-y" type="range" min="0" max="7.5" step="0.5" value="0" oninput="updM6Bar()" class="w-full accent-errcoral"/></label>
+          <svg id="m6-bar" viewBox="0 0 360 150" class="w-full bg-white dark:bg-darkcard rounded-xl border border-slate-200 dark:border-slate-700"></svg>
+          <div id="m6-ratio" class="font-mono text-center font-bold"></div>
+        </div>`),
+      conceptCard('KONSEP 3 · GIT & .GITIGNORE', 'Simulator Alur Kerja Git',
+        `<p>Klik langkah berurutan untuk melacak perpindahan perubahan file dari laptopmu hingga GitHub.</p>`,
+        `<div class="space-y-3 text-xs">
+          <div id="m6-git-boxes" class="grid grid-cols-4 gap-1.5 text-center font-mono"></div>
+          <div class="flex flex-wrap gap-1.5">
+            ${[['1','Ubah app.R'],['2','git add'],['3','git commit'],['4','git push']].map(([n,l])=>`<button onclick="updM6Git(${n})" class="px-2.5 py-1.5 rounded-lg bg-navy text-white font-semibold">${l}</button>`).join('')}
+            <label class="ml-auto flex items-center gap-1 font-semibold"><input id="m6-gi" type="checkbox" checked onchange="updM6Git(window._m6g||1)" class="accent-tealok"/> .gitignore .Renviron</label>
+          </div>
+          <div id="m6-git-msg" class="p-2.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700"></div>
+        </div>`)
+    ].join('');
+    updM6Plot(); updM6Bar(); updM6Git(1);
+  }
+  function updM6Plot() {
+    const mode = document.getElementById('m6-col').value;
+    const lm = document.getElementById('m6-lm').checked;
+    const pts = [[40,120,'A'],[70,105,'A'],[100,90,'A'],[140,80,'B'],[180,75,'B'],[210,60,'B'],[250,48,'C'],[290,42,'C'],[320,30,'C']];
+    const colOf = g => mode==='none'?'#0F2942':mode==='trap'?'#F8766D':mode==='out'?'#1D63B8':(g==='A'?'#0072B2':g==='B'?'#E69F00':'#009E73');
+    document.getElementById('m6-svg').innerHTML = `
+      <line x1="25" y1="145" x2="345" y2="145" stroke="#cbd5e1"/><line x1="25" y1="15" x2="25" y2="145" stroke="#cbd5e1"/>
+      ${lm?`<line x1="35" y1="122" x2="325" y2="30" stroke="#1D63B8" stroke-width="2"/>`:''}
+      ${pts.map(([x,y,g])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${colOf(g)}"/>`).join('')}
+      ${mode==='trap'?`<text x="275" y="25" font-size="10" fill="#F8766D" font-weight="bold">● "blue" (legenda aneh!)</text>`:''}`;
+    document.getElementById('m6-code').textContent = `ggplot(df, aes(x, y${mode==='trap'?', colour="blue"':mode==='map'?', colour=wilayah':''})) +\n  geom_point(${mode==='out'?'colour = "blue"':''})${lm?' +\n  geom_smooth(method = "lm", se = FALSE)':''}`;
+  }
+  function updM6Bar() {
+    const ymin = +document.getElementById('m6-y').value;
+    document.getElementById('m6-y-lbl').textContent = ymin.toFixed(1);
+    const data = [{l:'Barat 8.0%',v:8.0,c:'#0072B2'},{l:'Tengah 9.8%',v:9.8,c:'#E69F00'},{l:'Timur 10.2%',v:10.2,c:'#009E73'}];
+    const ymax = 11;
+    document.getElementById('m6-bar').innerHTML = data.map((d,i)=>{
+      const h = Math.max(2, ((d.v - ymin)/(ymax - ymin))*110);
+      const x = 45 + i*100;
+      return `<rect x="${x}" y="${125-h}" width="68" height="${h}" rx="4" fill="${d.c}"/><text x="${x+34}" y="142" font-size="10" text-anchor="middle" fill="#64748B">${d.l}</text>`;
+    }).join('');
+    const rv = ((10.2-ymin)/(8.0-ymin)).toFixed(2);
+    document.getElementById('m6-ratio').innerHTML = `Rasio asli: <span class="text-tealok">1,28×</span> · Rasio visual mata: <span class="${rv>1.6?'text-errcoral':'text-tealok'}">${rv}× ${rv>1.6?'(Menyesatkan!)':''}</span>`;
+  }
+  function updM6Git(step) {
+    window._m6g = step;
+    const gi = document.getElementById('m6-gi').checked;
+    const names = ['Working Dir','Staging','Commit Lokal','GitHub'];
+    document.getElementById('m6-git-boxes').innerHTML = names.map((n,i)=>`<div class="p-2 rounded-lg border ${i+1===step?'bg-stis text-white border-stis font-bold':'bg-white dark:bg-darkcard border-slate-200 dark:border-slate-700'}">${n}</div>`).join('');
+    document.getElementById('m6-git-msg').innerHTML = step===4 && !gi
+      ? `<span class="text-errcoral font-bold">⚠ BAHAYA! File .Renviron ikut terkirim ke GitHub publik!</span>`
+      : `Posisi aktif: <strong>${names[step-1]}</strong> ${gi?'(file rahasia aman diabaikan .gitignore)':''}`;
+  }
+
+  /* M7 Interactive Concepts (Live Mini-App RShiny + Reactive Graph) */
+  let shFilterCount = 0;
+  function buildM7Konsep(box) {
+    shFilterCount = 0;
+    box.innerHTML = conceptCard('LIVE MINI-APP · REACTIVITY', 'RShiny Mini-App + Reactive Graph SVG',
+      `<p>Perhatikan counter <strong>"Filter dijalankan"</strong> saat kamu mengubah dropdown Wilayah dibanding saat kamu cuma menggeser <strong>Bins</strong>.</p><p>Dengan <code>reactive()</code> ON, menggeser Bins tidak menjalankan ulang filter data!</p>`,
+      `<div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <select id="sh-wil" onchange="updM7(true)" class="p-1.5 rounded-lg border dark:bg-slate-900 font-semibold"><option value="Semua">Semua</option><option value="Kota">Kota</option><option value="Desa">Desa</option></select>
+          <select id="sh-var" onchange="updM7(false)" class="p-1.5 rounded-lg border dark:bg-slate-900 font-semibold"><option value="peng">Pengeluaran</option><option value="umur">Umur</option></select>
+          <label class="font-semibold col-span-2">Bins: <span id="sh-b-lbl">6</span> <input id="sh-b" type="range" min="3" max="10" value="6" oninput="document.getElementById('sh-b-lbl').textContent=this.value; updM7(false);" class="w-28 accent-stis align-middle"/></label>
+        </div>
+        <label class="flex items-center gap-1.5 font-semibold text-tealok"><input id="sh-cache" type="checkbox" checked class="accent-tealok"/> Gunakan reactive() cache</label>
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 font-mono text-[11px]">
+          <span class="px-2 py-1 rounded bg-sky-100 text-navy font-bold">input$wil</span><span>→</span>
+          <span id="sh-rg-mid" class="px-2 py-1 rounded bg-tealok text-white font-bold">data_saring() (<span id="sh-cnt">0</span>×)</span><span>→</span>
+          <span class="px-2 py-1 rounded bg-amber-100 text-navy font-bold">output$hist</span>
+        </div>
+        <canvas id="sh-hist" width="380" height="110" class="w-full bg-white dark:bg-darkcard rounded-xl border border-slate-200 dark:border-slate-700"></canvas>
+        <div id="sh-stats" class="font-mono text-center text-slate-600 dark:text-slate-300"></div>
+      </div>`);
+    updM7(true);
+  }
+  function updM7(isFilterChange) {
+    const cache = document.getElementById('sh-cache').checked;
+    if (isFilterChange || !cache) {
+      shFilterCount++;
+      const el = document.getElementById('sh-rg-mid');
+      el.classList.remove('rg-pulse'); void el.offsetWidth; el.classList.add('rg-pulse');
+    }
+    document.getElementById('sh-cnt').textContent = shFilterCount;
+    const wil = document.getElementById('sh-wil').value;
+    const vname = document.getElementById('sh-var').value;
+    const d = wil==='Semua' ? MINI_SURVEI : MINI_SURVEI.filter(r => r.wil === wil);
+    const vals = d.map(r => r[vname]);
+    const mean = (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
+    drawMiniHist('sh-hist', vals, '#1D63B8');
+    document.getElementById('sh-stats').textContent = `n = ${vals.length} RT · rata-rata = ${mean}`;
+  }
+
+  /* ---- TAB 2: LATIHAN LOGIKA ---- */
+  function renderTabLatihan(el, mod) {
+    const qState = state.quiz[mod.id] || { answers:{}, checked:{}, correct:{} };
+    el.innerHTML = `<div class="space-y-4">
+      ${mod.quiz.map((q, i) => {
+        const chk = !!qState.checked[i];
+        const ok = !!qState.correct[i];
+        return `<div class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-sm text-navy dark:text-white leading-relaxed">${i+1}. ${q.q}</div>
+            <button onclick="document.getElementById('hint-${mod.id}-${i}').classList.toggle('hidden')" class="shrink-0 text-[11px] font-semibold text-stis hover:underline">Petunjuk Logika</button>
+          </div>
+          <div id="hint-${mod.id}-${i}" class="hidden p-2.5 rounded-lg bg-sky-50 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300">💡 ${q.hint}</div>
+          ${q.type === 'mc' ? `
+            <div class="space-y-1.5">
+              ${q.opts.map((o, oi) => `<button onclick="pickAns('${mod.id}', ${i}, ${oi})" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs border transition ${chk && oi===q.ans?'border-tealok bg-teal-50 dark:bg-teal-950/30 font-semibold':chk && qState.answers[i]===oi && !ok?'border-errcoral bg-red-50 dark:bg-red-950/30':'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+            </div>` : `
+            <div class="flex gap-2">
+              <input id="txt-${mod.id}-${i}" value="${esc(qState.answers[i]||'')}" placeholder="${q.placeholder}" class="flex-1 px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" />
+              <button onclick="checkTextAns('${mod.id}', ${i})" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Periksa</button>
+            </div>`}
+          ${chk ? `<div class="p-3 rounded-xl text-xs ${ok?'bg-teal-50 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200':'bg-red-50 dark:bg-red-950/30 text-red-900 dark:text-red-200'}"><strong>${ok?'✓ Benar!':'✗ Belum tepat.'}</strong> ${q.exp}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+  function pickAns(modId, qi, oi) {
+    const mod = MODS.find(m => m.id === modId);
+    if (!state.quiz[modId]) state.quiz[modId] = { answers:{}, checked:{}, correct:{} };
+    state.quiz[modId].answers[qi] = oi;
+    state.quiz[modId].checked[qi] = true;
+    state.quiz[modId].correct[qi] = oi === mod.quiz[qi].ans;
+    persist();
+    renderTabLatihan(document.getElementById('mod-tab-body'), mod);
+  }
+  function checkTextAns(modId, qi) {
+    const mod = MODS.find(m => m.id === modId);
+    const val = document.getElementById(`txt-${modId}-${qi}`).value;
+    if (!state.quiz[modId]) state.quiz[modId] = { answers:{}, checked:{}, correct:{} };
+    state.quiz[modId].answers[qi] = val;
+    state.quiz[modId].checked[qi] = true;
+    state.quiz[modId].correct[qi] = mod.quiz[qi].ans.map(norm).includes(norm(val));
+    persist();
+    renderTabLatihan(document.getElementById('mod-tab-body'), mod);
+  }
+
+  /* ---- TAB 3: STUDI KASUS MINI ---- */
+  function renderTabKasus(el, mod) {
+    el.innerHTML = `<div class="p-6 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="text-xs font-mono font-bold text-stis">ALUR BERPIKIR PRAKTIKUM</div>
+      <h3 class="font-bold text-lg text-navy dark:text-white">Checklist Audit Mandiri — Modul ${mod.num}</h3>
+      <ol class="space-y-3 text-sm text-slate-700 dark:text-slate-300 list-decimal pl-5 leading-relaxed">
+        <li><strong>Diagnosa Masalah:</strong> Periksa tipe data, panjang vektor, atau keberadaan nilai <code>NA</code> sebelum menjalankan perhitungan apa pun.</li>
+        <li><strong>Uji dengan Data Mini:</strong> Sebelum menjalankan kode ke seluruh baris, coba logikamu pada 3–5 baris kecil yang hasil benarnya bisa kamu hitung manual.</li>
+        <li><strong>Verifikasi Visual &amp; Interpretasi:</strong> Pastikan tidak ada silent bug (mis. angka meleset 1.000×) dan jelaskan artinya bagi pengambil kebijakan.</li>
+      </ol>
+    </div>`;
+  }
+
+  /* ---- TAB 4: INTISARI ---- */
+  function renderTabIntisari(el, mod) {
+    const next = MODS.find(m => m.num === mod.num + 1);
+    el.innerHTML = `<div class="space-y-6">
+      <div class="p-6 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="text-xs font-mono font-bold text-tealok">KALAU KELUAR DI UTS, PEGANG LOGIKA INI</div>
+        <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
+          ${mod.intisari.map(t => `<li class="flex items-start gap-2.5"><span class="text-tealok font-bold mt-0.5">•</span><span>${t}</span></li>`).join('')}
+        </ul>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="openPdfModal('${mod.pdf}')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Buka Slide PDF Pertemuan ${mod.num}</button>
+        ${next ? `<a href="#/uts/${next.id}" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-stis text-white text-sm font-semibold transition">Lanjut ke Modul ${next.num} →</a>` : `<a href="#/uts/simulasi" class="px-5 py-2.5 rounded-xl bg-tealok text-white text-sm font-semibold transition">Mulai Simulasi UTS →</a>`}
+      </div>
+    </div>`;
+  }
+
+  /* ---- #/uts/simulasi ---- */
+  let sim = { phase:'intro', timerOn:false, secs:1500, tid:null, ans:{} };
+  function renderSimulasi(app) {
+    if (sim.phase === 'intro') {
+      app.innerHTML = `<div class="max-w-xl mx-auto py-10 text-center space-y-5 fade-in">
+        <div class="text-xs font-mono font-bold text-stis">SIMULASI UTS · K242310</div>
+        <h1 class="text-3xl font-extrabold text-navy dark:text-white">15 Soal Penalaran &amp; Data Mini</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300">Seluruh soal menampilkan potongan kode atau data mininya sendiri sehingga murni menguji logika pemahaman, bukan hafalan modul.</p>
+        <div class="flex justify-center gap-3 pt-2">
+          <button onclick="startSim(false)" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-darkcard text-sm font-semibold hover:border-stis">Mode Santai (Tanpa Timer)</button>
+          <button onclick="startSim(true)" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-stis text-white text-sm font-semibold">Mode Ujian (25 Menit)</button>
+        </div>
+      </div>`;
+      return;
+    }
+    if (sim.phase === 'done') {
+      const perM = {};
+      let ok = 0;
+      SIM_QS.forEach((q,i) => {
+        if (!perM[q.m]) perM[q.m] = { ok:0, tot:0 };
+        perM[q.m].tot++;
+        if (sim.ans[i] === q.ans) { ok++; perM[q.m].ok++; }
+      });
+      const pct = Math.round((ok / SIM_QS.length) * 100);
+      if (state.simBest === null || pct > state.simBest) { state.simBest = pct; persist(); }
+      app.innerHTML = `<div class="max-w-3xl mx-auto space-y-6 fade-in">
+        <div class="p-6 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 text-center space-y-1">
+          <div class="text-xs font-mono text-slate-500">HASIL SIMULASI UTS</div>
+          <div class="text-5xl font-extrabold ${pct>=75?'text-tealok':'text-warnamber'}">${pct}%</div>
+          <div class="text-sm text-slate-600 dark:text-slate-300">${ok} benar dari ${SIM_QS.length} soal</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="text-xs font-bold text-navy dark:text-white">Penguasaan per Modul</div>
+          ${Object.entries(perM).map(([m,v]) => `<div class="flex items-center gap-3 text-xs font-mono">
+            <span class="w-8 font-bold">${m.toUpperCase()}</span>
+            <div class="flex-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-stis" style="width:${(v.ok/v.tot)*100}%"></div></div>
+            <span class="w-10 text-right">${v.ok}/${v.tot}</span>
+          </div>`).join('')}
+        </div>
+        <div class="space-y-3">
+          ${SIM_QS.map((q,i) => `<div class="p-4 rounded-xl border text-xs space-y-1 ${sim.ans[i]===q.ans?'border-tealok bg-teal-50/40 dark:bg-teal-950/20':'border-errcoral bg-red-50/40 dark:bg-red-950/20'}">
+            <div class="font-semibold">${i+1}. [${q.m.toUpperCase()}] ${q.q}</div>
+            <div class="text-slate-600 dark:text-slate-300">Pembahasan: ${q.exp}</div>
+          </div>`).join('')}
+        </div>
+        <button onclick="sim.phase='intro'; renderSimulasi(document.getElementById('app'));" class="w-full py-2.5 rounded-xl bg-navy text-white text-sm font-semibold">Ulangi Simulasi</button>
+      </div>`;
+      return;
+    }
+    app.innerHTML = `<div class="max-w-3xl mx-auto space-y-5 fade-in">
+      <div class="sticky top-[68px] z-20 p-3 rounded-xl bg-white/95 dark:bg-darkcard/95 backdrop-blur border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <span class="font-bold text-sm">Simulasi UTS · 15 Soal</span>
+        <span id="sim-clock" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800">${sim.timerOn?`${Math.floor(sim.secs/60)}:${String(sim.secs%60).padStart(2,'0')}`:'Mode Santai'}</span>
+      </div>
+      <div class="space-y-4">
+        ${SIM_QS.map((q,i) => `<div class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="text-sm font-semibold"><span class="text-stis font-mono text-xs mr-1">[${q.m.toUpperCase()}]</span> ${i+1}. ${q.q}</div>
+          <div class="space-y-1.5">
+            ${q.opts.map((o,oi) => `<button onclick="sim.ans[${i}]=${oi}; renderSimulasi(document.getElementById('app'));" class="w-full text-left px-3.5 py-2 rounded-xl text-xs border transition ${sim.ans[i]===oi?'border-stis bg-stis/10 text-stis font-semibold':'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+          </div>
+        </div>`).join('')}
+      </div>
+      <button onclick="endSim()" class="w-full py-3 rounded-xl bg-tealok text-white text-sm font-bold shadow">Selesai &amp; Lihat Hasil</button>
+    </div>`;
+  }
+  function startSim(withTimer) {
+    if (sim.tid) clearInterval(sim.tid);
+    sim = { phase:'run', timerOn:withTimer, secs:1500, tid:null, ans:{} };
+    if (withTimer) {
+      sim.tid = setInterval(() => {
+        if (sim.phase !== 'run') return clearInterval(sim.tid);
+        sim.secs--;
+        const c = document.getElementById('sim-clock');
+        if (c) c.textContent = `${Math.floor(sim.secs/60)}:${String(sim.secs%60).padStart(2,'0')}`;
+        if (sim.secs <= 0) endSim();
+      }, 1000);
+    }
+    renderSimulasi(document.getElementById('app'));
+  }
+  function endSim() { if (sim.tid) clearInterval(sim.tid); sim.phase = 'done'; renderSimulasi(document.getElementById('app')); window.scrollTo({top:0}); }
+
+  /* INIT */
+  window.addEventListener('DOMContentLoaded', () => {
+    applyTheme();
+    curRoute = parseHash();
+    render();
+  });
+  </script>
+</body>
+</html>
