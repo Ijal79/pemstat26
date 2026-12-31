@@ -1,7 +1,4 @@
-   * 5. 7 STUDI KASUS MANDIRI DENGAN LIVE CONCEPT CHECKLIST
-   *    (Grup sinonim + deteksi negasi sederhana — bebas hafal kata persis!)
-   * ===================================================================== */
-  const CASES = [
+   const CASES = [
     {
       id: 'm1', mod: 'm1', title: 'Audit Laporan Quarto Kopi Senja',
       dataHtml: `<div class="code-box code-r"><span class="code-label">Berkas Bermasalah</span><pre>setwd("D:/Kuliah/Kopi")
