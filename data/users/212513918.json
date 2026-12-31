@@ -1,7 +1,7 @@
 {
   "nama": "Faisal Rijal Majid",
   "nim": "212513918",
-  "updatedAt": "2026-12-31T06:49:11.056Z",
+  "updatedAt": "2026-12-31T06:49:16.200Z",
   "summary": {
     "materiDone": 2,
     "materiTotal": 7,
@@ -54,6 +54,7 @@
         "1": 1,
         "2": 3,
         "3": 0,
+        "10": 3,
         "11": 2
       },
       "m2": {
