@@ -1,6 +1,3 @@
-  /* =====================================================================
-   * 2. DAFTAR MATERI & AUTO-UPDATE KATALOG
-   * ===================================================================== */
   const MATERI_ITEMS = [
     { p: 1, title: 'Pengenalan R, Python, dan Laporan Reproducible', file: 'materi/P01-teori-pengenalan.pdf', group: 'UTS' },
     { p: 2, title: 'Dasar R dan Python serta Impor Data', file: 'materi/P02-teori-dasar-r-python.pdf', group: 'UTS' },
@@ -191,4 +188,3 @@
     if (!document.hidden) syncCatalog();
   });
 
-  /* =====================================================================
