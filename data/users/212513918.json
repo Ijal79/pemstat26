@@ -1,38 +1,51 @@
 {
   "nama": "Faisal Rijal Majid",
   "nim": "212513918",
-  "updatedAt": "2026-12-31T08:15:49.327Z",
+  "updatedAt": "2026-12-31T11:25:35.606Z",
   "summary": {
-    "materiDone": 1,
+    "materiDone": 2,
     "materiTotal": 7,
-    "labDone": 6,
+    "labDone": 12,
     "labTotal": 56,
-    "caseDone": 0,
+    "caseDone": 4,
     "caseTotal": 21,
-    "checkAvg": 14,
+    "checkAvg": 29,
     "simBefore": null,
     "simAfter": null
   },
   "data": {
     "theoryDone": {
-      "m1": true
+      "m1": true,
+      "m2": true
     },
     "labCode": {
       "m1_1": "---\ntitle: \"Kopi Senja\"\nformat: html\n---\n\n```{r}\n#| echo: false\n#| message : false\n\ngelas <- c(45, 52, 60, 48)\nmean(gelas)\n```",
       "m1_2": "library(readr)\nkopi <- read_csv(\"data/kopi_senja.csv\")\ntotal <- omzet_py\npy$omzet_py",
-      "m1_3": "# baca objek R dari Python lalu hitung mean kolom gelas\nimport pandas as pd\ndf = r.kopi\nrata = df[\"gelas\"].mean()"
+      "m1_3": "# baca objek R dari Python lalu hitung mean kolom gelas\nimport pandas as pd\ndf = r.kopi\nrata = df[\"gelas\"].mean()",
+      "m2_1": "library(readr)\nobat <- read_csv(\"data/stok_apotek.csv\")\nrata <- mean(obat$harga)",
+      "m2_2": "nilai = [72, 85, 68, 91, 79]\npertama = nilai[0] \ntengah = nilai[1:4]\nterakhir = nilai[-1]",
+      "m2_3": "tingkat <- c(\"Ringan\", \"Sedang\", \"Keras\")\nkat <- c(\"Ringan\", \"Bebas Terbatas\", \"Keras\")\nasing <- \nsetdiff(unique(kat), tingkat)\nordered = TRUE\nf_kat <- factor(kat, levels = tingkat)"
     },
     "labDone": {
       "m1_1": true,
       "m1_2": true,
-      "m1_3": true
+      "m1_3": true,
+      "m2_1": true,
+      "m2_2": true,
+      "m2_3": true
     },
     "caseData": {
       "m1": {
         "code": "```{r}\n#| include: false\nkopi <- read_csv(\"data/kopi_senja.csv\")\n```\nRata-rata: `r mean(kopi$gelas)`",
-        "interp": "",
+        "interp": "Belum tentu ada path nya di komputer lain. eval: false membuat objek tidak bisa dipakai di inline. Jadi perlu mengganti path dan menggunakan include: false",
         "num": "",
-        "best": 50
+        "best": 100
+      },
+      "m2": {
+        "code": "h_num <- as.numeric(harga)\nrerata <- mean(h_num, na.rm = TRUE)",
+        "interp": "mean gagal karena masih ada nilai hilang dan data karakter jadi perlu menggunakan as.numeric() dan na.rm=TRUE",
+        "num": 26,
+        "best": 83
       }
     },
     "checkAns": {
@@ -40,11 +53,24 @@
         "0": 2,
         "1": 1,
         "2": 3,
-        "3": 0
+        "3": 0,
+        "8": 1,
+        "9": 1,
+        "10": 3,
+        "11": 2,
+        "chk_ex_m1_3": 0,
+        "chk_ex_m1_0": 3
+      },
+      "m2": {
+        "0": 3,
+        "1": 1,
+        "2": 1,
+        "3": 2
       }
     },
     "checkBest": {
-      "m1": 100
+      "m1": 100,
+      "m2": 100
     },
     "simLast": null
   }
