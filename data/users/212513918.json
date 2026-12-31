@@ -1,7 +1,7 @@
 {
   "nama": "Faisal Rijal Majid",
   "nim": "212513918",
-  "updatedAt": "2026-12-31T02:55:59.635Z",
+  "updatedAt": "2026-12-31T02:56:05.408Z",
   "summary": {
     "materiDone": 2,
     "materiTotal": 7,
@@ -23,7 +23,7 @@
       "m1_2": "library(readr)\nkopi <- read_csv(\"data/kopi_senja.csv\")\ntotal <- omzet_py\npy$omzet_py",
       "m1_3": "# baca objek R dari Python lalu hitung mean kolom gelas\nimport pandas as pd\ndf = r.kopi\nrata = df[\"gelas\"].mean()",
       "m2_1": "library(readr)\nobat <- read_csv(\"data/stok_apotek.csv\")\nrata <- mean(obat$harga)",
-      "m2_2": "nilai = [72, 85, 68, 91, 79]\npertama = nilai[0] \ntengah = nilai.median()\nterakhir = nilai"
+      "m2_2": "nilai = [72, 85, 68, 91, 79]\npertama = nilai[0] \ntengah = nilai.median()\nterakhir = nilai[-1]"
     },
     "labDone": {
       "m1_1": true,
