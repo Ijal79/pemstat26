@@ -1,14 +1,14 @@
 {
   "nama": "Faisal Rijal Majid",
   "nim": "212513918",
-  "updatedAt": "2026-12-31T03:07:59.814Z",
+  "updatedAt": "2026-12-31T06:35:05.654Z",
   "summary": {
     "materiDone": 2,
     "materiTotal": 7,
-    "labDone": 6,
-    "labTotal": 21,
-    "caseDone": 2,
-    "caseTotal": 7,
+    "labDone": 12,
+    "labTotal": 56,
+    "caseDone": 4,
+    "caseTotal": 21,
     "checkAvg": 29,
     "simBefore": null,
     "simAfter": null
