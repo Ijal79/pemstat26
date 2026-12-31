@@ -1,5 +1,3 @@
-   * 6. 56 SOAL CEK PEMAHAMAN (8 per modul, termasuk 1 soal NIM per modul)
-   * ===================================================================== */
   const CHECK_QS = [
     // M1
     { mod: 'm1', q: 'Opsi chunk Quarto yang menyembunyikan kode DAN output tetapi tetap menjalankan kode agar objek dipakai di paragraf inline adalah:', opts: ['eval: false', 'echo: false', 'include: false', 'error: true'], ans: 2, exp: 'include: false mengeksekusi chunk tanpa menampilkan kode maupun keluarannya.' },
