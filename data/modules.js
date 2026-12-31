@@ -1,7 +1,3 @@
-   * 3. MATERI INTI DIPERKAYA — ZERO COPY-PASTE, DATASET BARU ORISINAL
-   *    (Kopi Senja, Apotek Sehat, Ekspedisi Cepat, Cabang D02/D06,
-   *     Waktu Tunggu Klinik, Kehadiran Kelas, Monitor Kafe)
-   * ===================================================================== */
   const MODULES = [
     {
       id: 'm1', num: 1, title: 'Pengenalan R, Python, dan Laporan Reproducible',
