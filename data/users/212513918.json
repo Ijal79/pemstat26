@@ -1,13 +1,13 @@
 {
   "nama": "Faisal Rijal Majid",
   "nim": "212513918",
-  "updatedAt": "2026-12-31T02:59:01.591Z",
+  "updatedAt": "2026-12-31T03:03:08.475Z",
   "summary": {
     "materiDone": 2,
     "materiTotal": 7,
     "labDone": 6,
     "labTotal": 21,
-    "caseDone": 1,
+    "caseDone": 2,
     "caseTotal": 7,
     "checkAvg": 14,
     "simBefore": null,
@@ -40,6 +40,12 @@
         "interp": "Belum tentu ada path nya di komputer lain. eval: false membuat objek tidak bisa dipakai di inline. Jadi perlu mengganti path dan menggunakan include: false",
         "num": "",
         "best": 100
+      },
+      "m2": {
+        "code": "h_num <- as.numeric(harga)\nrerata <- mean(h_num, na.rm = TRUE)",
+        "interp": "mean gagal karena masih ada nilai hilang dan data karakter jadi perlu menggunakan as.numeric() dan na.rm=TRUE",
+        "num": 26,
+        "best": 83
       }
     },
     "checkAns": {
