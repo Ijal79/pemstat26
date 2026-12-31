@@ -19,7 +19,7 @@
 
   const CLOUD_CFG = {
     // Isi URL Cloudflare Worker (worker.js) agar GITHUB_TOKEN aman di server
-    apiUrl: '',
+    apiUrl: 'https://pemstat26.izhall.workers.dev',
     // Kosongkan agar otomatis terbaca saat di-host di *.github.io, atau isi manual
     owner: _ghAuto.owner,
     repo: _ghAuto.repo,
