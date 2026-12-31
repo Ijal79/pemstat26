@@ -25,7 +25,7 @@
     repo: _ghAuto.repo,
     branch: 'main',
     dataDir: 'data/users',
-    manifestUrl: 'materi/manifest.json'
+    manifestUrl: 'manifest.json'
   };
 
   const EMPTY = {
