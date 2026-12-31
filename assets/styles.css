@@ -1,0 +1,141 @@
+    :root {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --r-bg: #EEF6FC;
+      --r-bd: #1F6FB2;
+      --py-bg: #FFFBEB;
+      --py-bd: #D97706;
+      --warn-bg: #FEF2F2;
+      --warn-bd: #DC2626;
+      --tip-bg: #ECFDF5;
+      --tip-bd: #059669;
+    }
+    html.dark {
+      --bg: #0B1220;
+      --card: #131E31;
+      --ink: #E2E8F0;
+      --muted: #94A3B8;
+      --line: #243247;
+      --r-bg: #10243A;
+      --r-bd: #38BDF8;
+      --py-bg: #2B2412;
+      --py-bd: #F59E0B;
+      --warn-bg: #2C1518;
+      --warn-bd: #F87171;
+      --tip-bg: #0F2922;
+      --tip-bd: #34D399;
+    }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    .code-box {
+      position: relative;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+    .code-box pre { margin: 0; white-space: pre; }
+    .code-r {
+      background: var(--r-bg);
+      border-left: 3.5px solid var(--r-bd);
+    }
+    .code-py {
+      background: var(--py-bg);
+      border-left: 3.5px solid var(--py-bd);
+    }
+    .callout-trap {
+      background: var(--warn-bg);
+      border-left: 3.5px solid var(--warn-bd);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1rem;
+    }
+    .callout-tip {
+      background: var(--tip-bg);
+      border-left: 3.5px solid var(--tip-bd);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1rem;
+    }
+    .code-label {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.1rem 0.45rem;
+      border-radius: 0.35rem;
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+    }
+    .code-r .code-label { background: rgba(31,111,178,0.14); color: #1F6FB2; }
+    .code-py .code-label { background: rgba(217,119,6,0.16); color: #B45309; }
+    html.dark .code-r .code-label { color: #7DD3FC; }
+    html.dark .code-py .code-label { color: #FCD34D; }
+
+    .ed-shell {
+      display: grid;
+      grid-template-columns: 2.6rem 1fr;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: var(--card);
+    }
+    .ed-lines {
+      user-select: none;
+      text-align: right;
+      padding: 0.7rem 0.45rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      line-height: 1.55;
+      color: #64748B;
+      background: rgba(148,163,184,0.09);
+      border-right: 1px solid var(--line);
+      white-space: pre;
+    }
+    .ed-input {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      background: transparent;
+      color: var(--ink);
+      border: none;
+      outline: none;
+      resize: vertical;
+      white-space: pre;
+      overflow-x: auto;
+      tab-size: 2;
+    }
+    code:not(pre code) {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.85em;
+      padding: 0.08rem 0.32rem;
+      border-radius: 0.3rem;
+      background: rgba(148,163,184,0.16);
+    }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table.tbl th {
+      text-align: left;
+      padding: 0.55rem 0.7rem;
+      border-bottom: 2px solid var(--line);
+      font-weight: 600;
+    }
+    table.tbl td {
+      padding: 0.5rem 0.7rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .fade-in { animation: fi 0.18s ease-out; }
+    @keyframes fi { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @media print { .no-print { display: none !important; } }
