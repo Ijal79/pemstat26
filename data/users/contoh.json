@@ -1,0 +1,26 @@
+{
+  "nama": "contoh",
+  "nim": "contoh",
+  "updatedAt": "2027-01-02T12:50:05.219Z",
+  "summary": {
+    "materiDone": 0,
+    "materiTotal": 7,
+    "labDone": 0,
+    "labTotal": 35,
+    "caseDone": 0,
+    "caseTotal": 14,
+    "checkAvg": 0,
+    "simBefore": null,
+    "simAfter": null
+  },
+  "data": {
+    "resetAt": 1798894204278,
+    "theoryDone": {},
+    "labCode": {},
+    "labDone": {},
+    "caseData": {},
+    "checkAns": {},
+    "checkBest": {},
+    "simLast": null
+  }
+}
