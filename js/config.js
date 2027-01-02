@@ -53,6 +53,7 @@
 
   let syncTimer = null;
   let lastSyncText = 'Lokal';
+  let mergedNim = null; // NIM yang datanya sudah digabung dengan GitHub di sesi ini
 
   function b64EncodeUtf8(str) {
     const bytes = new TextEncoder().encode(str);
@@ -99,6 +100,7 @@
         simAfter: state.simLast?.after ?? null
       },
       data: {
+        resetAt: state.resetAt || null,
         theoryDone: state.theoryDone || {},
         labCode: state.labCode || {},
         labDone: state.labDone || {},
@@ -121,7 +123,62 @@
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => { pushProgressToGitHub(true); }, 1500);
   }
-  async function pushProgressToGitHub(silent = false) {
+  // Gabungan cloud + lokal: status lulus disatukan, skor ambil tertinggi, isian lokal menang
+  // Data lokal basi jika cloud direset setelahnya (kecuali baru pertama isi NIM / impor)
+  const isStale = (cloud, local) => !local.fresh && (cloud.resetAt || 0) > (local.resetAt || 0);
+  function mergeProgress(cloud, local) {
+    if (isStale(cloud, local)) local = {};
+    const keys = (a, b) => Object.keys({ ...a, ...b });
+    const both = (a, b, fn) => Object.fromEntries(keys(a, b).map(k => [k, fn(a?.[k], b?.[k])]));
+    return {
+      resetAt: cloud.resetAt || local.resetAt || null,
+      theoryDone: both(cloud.theoryDone, local.theoryDone, (c, l) => !!(c || l)),
+      labDone: both(cloud.labDone, local.labDone, (c, l) => !!(c || l)),
+      labCode: { ...cloud.labCode, ...local.labCode },
+      caseData: both(cloud.caseData, local.caseData, (c, l) => ({ ...c, ...l, best: Math.max(c?.best || 0, l?.best || 0) })),
+      checkAns: both(cloud.checkAns, local.checkAns, (c, l) => ({ ...c, ...l })),
+      checkBest: both(cloud.checkBest, local.checkBest, (c, l) => Math.max(c || 0, l || 0)),
+      simLast: local.simLast || cloud.simLast || null
+    };
+  }
+  // null = NIM belum punya data; gagal baca = throw (jangan sampai menimpa)
+  async function fetchRecord(nim) {
+    let url;
+    if (CLOUD_CFG.apiUrl) {
+      url = `${CLOUD_CFG.apiUrl.replace(/\/$/, '')}/user?nim=${encodeURIComponent(nim)}`;
+    } else {
+      const { owner, repo, branch } = getEffectiveRepo();
+      if (!owner || !repo) return null;
+      url = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${CLOUD_CFG.dataDir}/${encodeURIComponent(nim)}.json?t=${Date.now()}`;
+    }
+    const res = await fetch(url, { cache: 'no-store' });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const record = await res.json();
+    if (!record?.data) throw new Error('Format data tidak valid');
+    return record;
+  }
+  async function pushProgressToGitHub(silent = false, forceMerge = false) {
+    const nim = cleanNim(state.profile?.nim);
+    if (nim) {
+      setSyncLabel('Mengambil data...');
+      try {
+        const record = await fetchRecord(nim);
+        if (cleanNim(state.profile?.nim) !== nim) return false;
+        const stale = !!record && isStale(record.data, state);
+        if (record && (stale || forceMerge || mergedNim !== nim)) {
+          Object.assign(state, mergeProgress(record.data, state));
+        }
+        delete state.fresh;
+        saveLocalOnly();
+        if (stale) { render(); toast('Progress telah direset dari perangkat lain', 'info'); }
+        mergedNim = nim;
+      } catch {
+        setSyncLabel('Gagal sinkron (tersimpan lokal)');
+        if (!silent) toast('Gagal mengambil data; tidak ada yang ditimpa', 'err');
+        return false;
+      }
+    }
     const payload = buildProgressPayload();
     if (!payload.nama || !payload.nim) {
       if (!silent) toast('Isi Nama dan NIM terlebih dahulu', 'err');
@@ -182,50 +239,6 @@
     return false;
   }
 
-  async function pullProgressByNim() {
-    const nim = cleanNim(document.getElementById('acc-nim').value);
-    if (!nim) { toast('Masukkan NIM terlebih dahulu', 'err'); return; }
-    setSyncLabel('Mengambil data...');
-    try {
-      let record = null;
-      if (CLOUD_CFG.apiUrl) {
-        const res = await fetch(`${CLOUD_CFG.apiUrl.replace(/\/$/, '')}/user?nim=${encodeURIComponent(nim)}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Data NIM tidak ditemukan');
-        record = await res.json();
-      } else {
-        const { owner, repo, branch } = getEffectiveRepo();
-        if (!owner || !repo) throw new Error('Repo belum dikonfigurasi');
-        const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${CLOUD_CFG.dataDir}/${encodeURIComponent(nim)}.json?t=${Date.now()}`;
-        const res = await fetch(rawUrl, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Data NIM tidak ditemukan');
-        record = await res.json();
-      }
-      if (!record?.data) throw new Error('Format data tidak valid');
-      state = Object.assign(structuredClone(EMPTY), {
-        theme: state.theme,
-        profile: { nama: String(record.nama || ''), nim: cleanNim(record.nim || nim) },
-        theoryDone: record.data.theoryDone || {},
-        labCode: record.data.labCode || {},
-        labDone: record.data.labDone || {},
-        caseData: record.data.caseData || {},
-        checkAns: record.data.checkAns || {},
-        checkBest: record.data.checkBest || {},
-        simLast: record.data.simLast || null
-      });
-      saveLocalOnly();
-      updateAccDot();
-      document.getElementById('acc-nama').value = state.profile.nama;
-      document.getElementById('acc-nim').value = state.profile.nim;
-      setSyncLabel(`Dimuat dari GitHub (${record.updatedAt ? new Date(record.updatedAt).toLocaleString('id-ID') : '-'})`);
-      rebuildNimContent();
-      render();
-      toast('Progress berhasil dimuat dari GitHub');
-    } catch {
-      setSyncLabel('Data NIM belum ditemukan di GitHub');
-      toast('Data NIM belum ditemukan di GitHub', 'err');
-    }
-  }
-
   function updateAccDot() {
     const dot = document.getElementById('acc-dot');
     if (dot) dot.classList.toggle('hidden', !(state.profile?.nama && state.profile?.nim));
@@ -263,11 +276,18 @@
       return;
     }
     const nim = rawNim.toLowerCase() === 'contoh' ? 'contoh' : rawNim;
+    const oldNim = cleanNim(state.profile?.nim);
+    if (oldNim && oldNim !== cleanNim(nim)) {
+      if (!confirm(`Ganti dari NIM ${oldNim} ke ${nim}? Progress lokal tidak digabung; yang belum tersinkron akan hilang.`)) return;
+      state = Object.assign(structuredClone(EMPTY), { theme: state.theme });
+    }
+    if (!oldNim) state.fresh = true;
     state.profile = { nama, nim };
     saveLocalOnly();
     updateAccDot();
-    const synced = await pushProgressToGitHub(true);
+    clearTimeout(syncTimer);
     rebuildNimContent();
+    const synced = await pushProgressToGitHub(true, true);
     closeModal('account-modal');
     toast(synced ? 'Profil, soal NIM & progress tersinkron ke GitHub' : `Profil & soal NIM (${nim}) diperbarui di lokal`);
     render();
@@ -303,6 +323,8 @@
           simLast: parsed.simLast || null
         });
         state = next;
+        state.fresh = true;
+        mergedNim = null;
         rebuildNimContent(); save(); applyTheme(); updateAccDot(); closeModal('account-modal'); render();
         toast('Progress berhasil diimpor');
       } catch { toast('File JSON tidak valid', 'err'); }
@@ -310,9 +332,26 @@
     };
     r.readAsText(f);
   }
-  function resetAll() {
+  async function resetAll() {
+    clearTimeout(syncTimer);
+    // Kosongkan GitHub dulu; jika gagal, data lokal dikembalikan
+    const nim = cleanNim(state.profile?.nim);
+    if (nim && String(state.profile?.nama || '').trim()) {
+      const prev = state;
+      state = Object.assign(structuredClone(EMPTY), { theme: prev.theme, profile: prev.profile, resetAt: Date.now() });
+      rebuildNimContent();
+      mergedNim = nim;
+      if (!await pushProgressToGitHub(true)) {
+        state = prev;
+        saveLocalOnly();
+        rebuildNimContent();
+        toast('Reset gagal: GitHub tidak bisa dihubungi, data tidak diubah', 'err');
+        return;
+      }
+    }
     localStorage.removeItem(STORE_KEY);
     state = structuredClone(EMPTY);
+    mergedNim = null;
     applyTheme();
     updateAccDot();
     document.getElementById('reset-confirm').classList.add('hidden');
