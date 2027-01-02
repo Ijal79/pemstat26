@@ -35,7 +35,7 @@ pemstat26/
 │   ├── simulators.js           # Simulator interaktif
 │   ├── ui-assessment.js        # Antarmuka latihan & ujian
 │   ├── ui-pages.js             # Router & halaman
-│   ├── ui-admin.js             # Halaman admin (#/admin)
+│   ├── ui-admin.js             # Halaman admin
 │   └── app.js                  # Inisialisasi aplikasi
 └── materi/
     └── P01-*.pdf … P05-*.pdf   # Materi per pertemuan
